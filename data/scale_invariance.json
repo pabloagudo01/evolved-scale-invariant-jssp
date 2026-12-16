@@ -1,0 +1,500 @@
+{
+  "n_instancias": 131,
+  "lambdas": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "definitions": {
+    "structural_valid": "returned schedule satisfies all constraints/durations of the true scaled instance",
+    "structural_valid_truncated": "legacy schedule satisfies constraints of the int()-truncated instance",
+    "decision_invariant": "all operations have identical normalised start/end times vs lambda=1",
+    "makespan_invariant": "Cmax(lambda*I)/lambda equals Cmax(I)",
+    "original_crash": "legacy code raised an exception and returned no agenda (not an invalid agenda)"
+  },
+  "resumen": {
+    "lambda_0.01": {
+      "Adimensional": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 3.964646164677841e-10
+      },
+      "Evolucionado_21_float": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 3.964646164677841e-10
+      },
+      "original_int": {
+        "n": 131,
+        "generated": 18,
+        "crashed": 113,
+        "crash_reasons": {
+          "empty_conflict_set": 113
+        },
+        "crash_empty_conflict_zero_star": 113,
+        "structural_valid_truncated": 18,
+        "structural_valid_true_scaled": 0,
+        "exact_invariant_vs_own_base": 0,
+        "makespan_invariant_vs_own_base": 0,
+        "decision_invariant_vs_own_base": 0,
+        "matches_float21_base": 0,
+        "max_error_rel_vs_own_base": 0.026864244255548602,
+        "instances_with_zero_truncated_ops": 113,
+        "ops_truncated_to_zero": 31438,
+        "errors": [
+          {
+            "instancia": "random_8x6_s10102",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 48
+          },
+          {
+            "instancia": "random_10x8_s10239",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 80
+          },
+          {
+            "instancia": "random_12x8_s10376",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 96
+          },
+          {
+            "instancia": "random_15x10_s10513",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 150
+          },
+          {
+            "instancia": "random_18x12_s10650",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 216
+          }
+        ],
+        "examples": [
+          {
+            "instancia": "train_escala_grande_15x10",
+            "c0": 115381,
+            "c1": 1143,
+            "c1_normalizado": 114300.0,
+            "error_rel": 0.00936896022742046,
+            "ops_distintas": 150,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "train_escala_grande_20x15",
+            "c0": 168656,
+            "c1": 1666,
+            "c1_normalizado": 166600.0,
+            "error_rel": 0.012190494260506593,
+            "ops_distintas": 300,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "train_escala_grande_25x15",
+            "c0": 196581,
+            "c1": 1913,
+            "c1_normalizado": 191300.0,
+            "error_rel": 0.026864244255548602,
+            "ops_distintas": 375,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "train_escala_grande_30x20",
+            "c0": 232277,
+            "c1": 2349,
+            "c1_normalizado": 234900.0,
+            "error_rel": 0.011292551565587639,
+            "ops_distintas": 600,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "train_escala_grande_40x20",
+            "c0": 292222,
+            "c1": 2977,
+            "c1_normalizado": 297700.0,
+            "error_rel": 0.01874602186009267,
+            "ops_distintas": 799,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "uniform_large_10x8_s54623",
+            "c0": 76955,
+            "c1": 761,
+            "c1_normalizado": 76100.0,
+            "error_rel": 0.011110389188486778,
+            "ops_distintas": 80,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "uniform_large_15x10_s54834",
+            "c0": 116359,
+            "c1": 1152,
+            "c1_normalizado": 115200.0,
+            "error_rel": 0.009960553115788208,
+            "ops_distintas": 150,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "uniform_large_20x12_s55045",
+            "c0": 138361,
+            "c1": 1370,
+            "c1_normalizado": 137000.0,
+            "error_rel": 0.009836586899487573,
+            "ops_distintas": 240,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          }
+        ]
+      }
+    },
+    "lambda_0.1": {
+      "Adimensional": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 3.964646164677841e-10
+      },
+      "Evolucionado_21_float": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 3.964646164677841e-10
+      },
+      "original_int": {
+        "n": 131,
+        "generated": 48,
+        "crashed": 83,
+        "crash_reasons": {
+          "empty_conflict_set": 83
+        },
+        "crash_empty_conflict_zero_star": 83,
+        "structural_valid_truncated": 48,
+        "structural_valid_true_scaled": 0,
+        "exact_invariant_vs_own_base": 0,
+        "makespan_invariant_vs_own_base": 0,
+        "decision_invariant_vs_own_base": 0,
+        "matches_float21_base": 0,
+        "max_error_rel_vs_own_base": 0.16036943744752308,
+        "instances_with_zero_truncated_ops": 83,
+        "ops_truncated_to_zero": 4337,
+        "errors": [
+          {
+            "instancia": "random_8x6_s10102",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 13,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 3
+          },
+          {
+            "instancia": "random_10x8_s10239",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 9
+          },
+          {
+            "instancia": "random_12x8_s10376",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 16
+          },
+          {
+            "instancia": "random_15x10_s10513",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 18
+          },
+          {
+            "instancia": "random_18x12_s10650",
+            "error": "TypeError: cannot unpack non-iterable NoneType object",
+            "reason": "empty_conflict_set",
+            "step": 0,
+            "star_duration_truncated": 0.0,
+            "zero_duration_ops_instance": 20
+          }
+        ],
+        "examples": [
+          {
+            "instancia": "tight_8x6_s11181",
+            "c0": 671,
+            "c1": 61,
+            "c1_normalizado": 610.0,
+            "error_rel": 0.09090909090909091,
+            "ops_distintas": 48,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_10x8_s11318",
+            "c0": 824,
+            "c1": 74,
+            "c1_normalizado": 740.0,
+            "error_rel": 0.10194174757281553,
+            "ops_distintas": 80,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_12x8_s11455",
+            "c0": 843,
+            "c1": 78,
+            "c1_normalizado": 780.0,
+            "error_rel": 0.07473309608540925,
+            "ops_distintas": 94,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_15x10_s11592",
+            "c0": 1010,
+            "c1": 103,
+            "c1_normalizado": 1030.0,
+            "error_rel": 0.019801980198019802,
+            "ops_distintas": 150,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_18x12_s11729",
+            "c0": 1344,
+            "c1": 121,
+            "c1_normalizado": 1210.0,
+            "error_rel": 0.09970238095238096,
+            "ops_distintas": 216,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_20x15_s11866",
+            "c0": 1584,
+            "c1": 142,
+            "c1_normalizado": 1420.0,
+            "error_rel": 0.10353535353535354,
+            "ops_distintas": 299,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_25x15_s12003",
+            "c0": 1709,
+            "c1": 158,
+            "c1_normalizado": 1580.0,
+            "error_rel": 0.07548273844353423,
+            "ops_distintas": 375,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          },
+          {
+            "instancia": "tight_30x20_s12140",
+            "c0": 2213,
+            "c1": 200,
+            "c1_normalizado": 2000.0,
+            "error_rel": 0.09624943515589697,
+            "ops_distintas": 598,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": false
+          }
+        ]
+      }
+    },
+    "lambda_1": {
+      "Adimensional": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 0.0
+      },
+      "Evolucionado_21_float": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 0.0
+      },
+      "original_int": {
+        "n": 131,
+        "generated": 131,
+        "crashed": 0,
+        "crash_reasons": {},
+        "crash_empty_conflict_zero_star": 0,
+        "structural_valid_truncated": 131,
+        "structural_valid_true_scaled": 131,
+        "exact_invariant_vs_own_base": 131,
+        "makespan_invariant_vs_own_base": 131,
+        "decision_invariant_vs_own_base": 131,
+        "matches_float21_base": 38,
+        "max_error_rel_vs_own_base": 0.0,
+        "instances_with_zero_truncated_ops": 0,
+        "ops_truncated_to_zero": 0,
+        "errors": [],
+        "examples": []
+      }
+    },
+    "lambda_10": {
+      "Adimensional": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 0.0
+      },
+      "Evolucionado_21_float": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 0.0
+      },
+      "original_int": {
+        "n": 131,
+        "generated": 131,
+        "crashed": 0,
+        "crash_reasons": {},
+        "crash_empty_conflict_zero_star": 0,
+        "structural_valid_truncated": 131,
+        "structural_valid_true_scaled": 131,
+        "exact_invariant_vs_own_base": 129,
+        "makespan_invariant_vs_own_base": 130,
+        "decision_invariant_vs_own_base": 129,
+        "matches_float21_base": 38,
+        "max_error_rel_vs_own_base": 0.03632694248234107,
+        "instances_with_zero_truncated_ops": 0,
+        "ops_truncated_to_zero": 0,
+        "errors": [],
+        "examples": [
+          {
+            "instancia": "bimodal_15x10_s12722",
+            "c0": 991,
+            "c1": 10270,
+            "c1_normalizado": 1027.0,
+            "error_rel": 0.03632694248234107,
+            "ops_distintas": 92,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": true
+          },
+          {
+            "instancia": "train_escala_pequena_30x20",
+            "c0": 219,
+            "c1": 2190,
+            "c1_normalizado": 219.0,
+            "error_rel": 0.0,
+            "ops_distintas": 6,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": true
+          }
+        ]
+      }
+    },
+    "lambda_100": {
+      "Adimensional": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 0.0
+      },
+      "Evolucionado_21_float": {
+        "n": 131,
+        "structural_valid": 131,
+        "makespan_invariant": 131,
+        "decision_invariant": 131,
+        "max_error_rel": 0.0
+      },
+      "original_int": {
+        "n": 131,
+        "generated": 131,
+        "crashed": 0,
+        "crash_reasons": {},
+        "crash_empty_conflict_zero_star": 0,
+        "structural_valid_truncated": 131,
+        "structural_valid_true_scaled": 131,
+        "exact_invariant_vs_own_base": 130,
+        "makespan_invariant_vs_own_base": 131,
+        "decision_invariant_vs_own_base": 130,
+        "matches_float21_base": 38,
+        "max_error_rel_vs_own_base": 0.0,
+        "instances_with_zero_truncated_ops": 0,
+        "ops_truncated_to_zero": 0,
+        "errors": [],
+        "examples": [
+          {
+            "instancia": "train_escala_pequena_30x20",
+            "c0": 219,
+            "c1": 21900,
+            "c1_normalizado": 219.0,
+            "error_rel": 0.0,
+            "ops_distintas": 6,
+            "structural_valid_truncated": true,
+            "structural_valid_true_scaled": true
+          }
+        ]
+      }
+    }
+  },
+  "detalle_float_failures": [],
+  "random_adimensional": {
+    "n": 120,
+    "structural_valid": 120,
+    "makespan_invariant": 120,
+    "decision_invariant": 120,
+    "max_error_rel": 7.526977410033683e-11,
+    "instances": 12,
+    "lambda_range": [
+      0.001,
+      1000.0
+    ]
+  },
+  "example_crash_lambda_0.01": {
+    "instancia": "random_8x6_s10102",
+    "error": "TypeError: cannot unpack non-iterable NoneType object",
+    "reason": "empty_conflict_set",
+    "step": 0,
+    "star_duration_truncated": 0.0,
+    "zero_duration_ops_instance": 48
+  },
+  "example_generated_lambda_0.01": {
+    "instancia": "train_escala_grande_15x10",
+    "c0": 115381,
+    "c1": 1143,
+    "c1_normalizado": 114300.0,
+    "error_rel": 0.00936896022742046,
+    "ops_distintas": 150,
+    "structural_valid_truncated": true,
+    "structural_valid_true_scaled": false
+  }
+}

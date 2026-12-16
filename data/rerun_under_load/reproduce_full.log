@@ -1,0 +1,172 @@
+
+=== verify JSPLIB checksums ===
+JSPLIB SHA-256: 138/138 verified
+--- verify JSPLIB checksums: 0.1 s ---
+
+=== Phase 1.1 fair regime benchmark ===
+Fair GT benchmark: 138 instances x 50 rule/regime configs
+Wrote phase1_fair_benchmark.csv/.md and phase1_fair_summary.json
+  SPT  best=SPT|non_delay          p=1.16e-23 holm=5.20e-23 rb=0.984
+  LPT  best=LPT|non_delay          p=2.16e-24 holm=1.94e-23 rb=1.000
+  MWKR best=MWKR|non_delay         p=3.30e-19 holm=6.60e-19 rb=0.885
+  LWKR best=LWKR|non_delay         p=2.16e-24 holm=1.94e-23 rb=1.000
+  MOR  best=MOR|delta_0.25         p=2.31e-18 holm=2.31e-18 rb=0.880
+  LOR  best=LOR|non_delay          p=2.20e-24 holm=1.94e-23 rb=1.000
+  WINQ best=WINQ|non_delay         p=3.36e-24 holm=2.02e-23 rb=0.999
+  FIFO best=FIFO|active            p=1.19e-23 holm=5.20e-23 rb=0.991
+  ATC  best=ATC|non_delay          p=1.04e-23 holm=5.20e-23 rb=0.985
+  Adim gaps by regime: {'active': 12.8, 'non_delay': 13.03, 'delta_0.25': 12.25, 'delta_0.50': 12.6, 'delta_0.75': 12.75}
+--- Phase 1.1 fair regime benchmark: 41.5 s ---
+
+=== Phase 1.2 scale invariance ===
+lambda=0.01: Adim struct=131/131 inv=131/131 | #21f struct=131/131 inv=131/131 | orig generated=18 crashes=113 reasons={'empty_conflict_set': 113} valid_true=0/18 exact=0/131
+lambda=0.1: Adim struct=131/131 inv=131/131 | #21f struct=131/131 inv=131/131 | orig generated=48 crashes=83 reasons={'empty_conflict_set': 83} valid_true=0/48 exact=0/131
+lambda=1: Adim struct=131/131 inv=131/131 | #21f struct=131/131 inv=131/131 | orig generated=131 crashes=0 reasons={} valid_true=131/131 exact=131/131
+lambda=10: Adim struct=131/131 inv=131/131 | #21f struct=131/131 inv=131/131 | orig generated=131 crashes=0 reasons={} valid_true=131/131 exact=129/131
+lambda=100: Adim struct=131/131 inv=131/131 | #21f struct=131/131 inv=131/131 | orig generated=131 crashes=0 reasons={} valid_true=131/131 exact=130/131
+Wrote phase1_invariance.md and data/scale_invariance.json
+Random Adimensional: {'n': 120, 'structural_valid': 120, 'makespan_invariant': 120, 'decision_invariant': 120, 'max_error_rel': 7.526977410033683e-11, 'instances': 12, 'lambda_range': [0.001, 1000.0]}
+--- Phase 1.2 scale invariance: 30.0 s ---
+
+=== Phase 1.3 rollout/beam-rollout ===
+Rollout/Beam-Rollout: 120 LA+TA instances x B=[1, 2, 4, 8]
+  10/120 la10: B1=958(27ms), B2=958(58ms), B4=958(84ms), B8=958(47ms)
+  20/120 la20: B1=942(77ms), B2=942(27ms), B4=914(59ms), B8=914(29ms)
+  30/120 la30: B1=1367(21ms), B2=1367(40ms), B4=1367(37ms), B8=1355(77ms)
+  40/120 la40: B1=1313(16ms), B2=1313(22ms), B4=1292(37ms), B8=1292(50ms)
+  50/120 ta10: B1=1365(15ms), B2=1365(20ms), B4=1359(28ms), B8=1359(40ms)
+  60/120 ta20: B1=1448(25ms), B2=1448(33ms), B4=1448(52ms), B8=1448(131ms)
+  70/120 ta30: B1=1757(29ms), B2=1757(47ms), B4=1757(267ms), B8=1757(988ms)
+  80/120 ta40: B1=1912(78ms), B2=1912(281ms), B4=1901(1177ms), B8=1897(1144ms)
+  90/120 ta50: B1=2195(100ms), B2=2181(288ms), B4=2181(612ms), B8=2176(1295ms)
+  100/120 ta60: B1=2844(809ms), B2=2844(1941ms), B4=2844(3560ms), B8=2844(7673ms)
+  110/120 ta70: B1=3317(1033ms), B2=3317(2387ms), B4=3317(3263ms), B8=3287(7990ms)
+  120/120 ta80: B1=5339(11069ms), B2=5339(16614ms), B4=5309(30023ms), B8=5292(51787ms)
+Wrote phase1_rollout.csv/json/md; wall 367.3 s
+B=1: gap_mean=6.68% median=7.70% W/T/L vs B1=0/120/0 t_mean=1400.7ms total=168.1s
+B=2: gap_mean=6.33% median=7.23% W/T/L vs B1=33/87/0 t_mean=2791.5ms total=335.0s
+B=4: gap_mean=5.96% median=6.45% W/T/L vs B1=58/62/0 t_mean=5824.6ms total=699.0s
+B=8: gap_mean=5.48% median=5.86% W/T/L vs B1=74/46/0 t_mean=9182.4ms total=1101.9s
+--- Phase 1.3 rollout/beam-rollout: 369.0 s ---
+
+=== Phase 1.4 CP-SAT warm-start ===
+CP-SAT Taillard: 80 instances x 2 budgets x 3 variants = 480 runs; classical Non-Delay hint = MWKR
+  ta01: 0.5s/frio=1457, 0.5s/h_adimen=1442, 0.5s/h_best_c=1491, 2s/frio=1404, 2s/h_adimen=1374, 2s/h_best_c=1413
+  ta02: 0.5s/frio=1429, 0.5s/h_adimen=1457, 0.5s/h_best_c=1402, 2s/frio=1374, 2s/h_adimen=1411, 2s/h_best_c=1356
+  ta03: 0.5s/frio=1422, 0.5s/h_adimen=1460, 0.5s/h_best_c=1387, 2s/frio=1346, 2s/h_adimen=1405, 2s/h_best_c=1368
+  ta04: 0.5s/frio=1383, 0.5s/h_adimen=1364, 0.5s/h_best_c=1382, 2s/frio=1321, 2s/h_adimen=1302, 2s/h_best_c=1342
+  ta05: 0.5s/frio=1490, 0.5s/h_adimen=1345, 0.5s/h_best_c=1467, 2s/frio=1361, 2s/h_adimen=1345, 2s/h_best_c=1418
+  ta06: 0.5s/frio=1362, 0.5s/h_adimen=1365, 0.5s/h_best_c=1367, 2s/frio=1321, 2s/h_adimen=1365, 2s/h_best_c=1365
+  ta07: 0.5s/frio=1462, 0.5s/h_adimen=1444, 0.5s/h_best_c=1468, 2s/frio=1336, 2s/h_adimen=1423, 2s/h_best_c=1466
+  ta08: 0.5s/frio=1477, 0.5s/h_adimen=1331, 0.5s/h_best_c=1414, 2s/frio=1358, 2s/h_adimen=1331, 2s/h_best_c=1338
+  ta09: 0.5s/frio=1541, 0.5s/h_adimen=1471, 0.5s/h_best_c=1501, 2s/frio=1459, 2s/h_adimen=1437, 2s/h_best_c=1429
+  ta10: 0.5s/frio=1507, 0.5s/h_adimen=1560, 0.5s/h_best_c=1512, 2s/frio=1450, 2s/h_adimen=1475, 2s/h_best_c=1417
+  ta11: 0.5s/frio=1679, 0.5s/h_adimen=1561, 0.5s/h_best_c=1646, 2s/frio=1584, 2s/h_adimen=1561, 2s/h_best_c=1646
+  ta12: 0.5s/frio=1707, 0.5s/h_adimen=1561, 0.5s/h_best_c=1703, 2s/frio=1707, 2s/h_adimen=1561, 2s/h_best_c=1701
+  ta13: 0.5s/frio=1690, 0.5s/h_adimen=1538, 0.5s/h_best_c=1680, 2s/frio=1690, 2s/h_adimen=1538, 2s/h_best_c=1680
+  ta14: 0.5s/frio=1561, 0.5s/h_adimen=1485, 0.5s/h_best_c=1562, 2s/frio=1528, 2s/h_adimen=1485, 2s/h_best_c=1562
+  ta15: 0.5s/frio=1693, 0.5s/h_adimen=1593, 0.5s/h_best_c=1658, 2s/frio=1690, 2s/h_adimen=1593, 2s/h_best_c=1649
+  ta16: 0.5s/frio=1584, 0.5s/h_adimen=1587, 0.5s/h_best_c=1576, 2s/frio=1584, 2s/h_adimen=1587, 2s/h_best_c=1576
+  ta17: 0.5s/frio=1798, 0.5s/h_adimen=1763, 0.5s/h_best_c=1792, 2s/frio=1728, 2s/h_adimen=1725, 2s/h_best_c=1722
+  ta18: 0.5s/frio=1749, 0.5s/h_adimen=1644, 0.5s/h_best_c=1749, 2s/frio=1699, 2s/h_adimen=1612, 2s/h_best_c=1737
+  ta19: 0.5s/frio=1666, 0.5s/h_adimen=1557, 0.5s/h_best_c=1655, 2s/frio=1616, 2s/h_adimen=1557, 2s/h_best_c=1623
+  ta20: 0.5s/frio=1689, 0.5s/h_adimen=1552, 0.5s/h_best_c=1683, 2s/frio=1685, 2s/h_adimen=1552, 2s/h_best_c=1643
+  ta21: 0.5s/frio=2040, 0.5s/h_adimen=2026, 0.5s/h_best_c=2023, 2s/frio=1998, 2s/h_adimen=2026, 2s/h_best_c=2008
+  ta22: 0.5s/frio=1914, 0.5s/h_adimen=1845, 0.5s/h_best_c=1886, 2s/frio=1914, 2s/h_adimen=1838, 2s/h_best_c=1879
+  ta23: 0.5s/frio=1982, 0.5s/h_adimen=1807, 0.5s/h_best_c=1968, 2s/frio=1952, 2s/h_adimen=1805, 2s/h_best_c=1830
+  ta24: 0.5s/frio=1982, 0.5s/h_adimen=1864, 0.5s/h_best_c=1938, 2s/frio=1976, 2s/h_adimen=1846, 2s/h_best_c=1909
+  ta25: 0.5s/frio=1941, 0.5s/h_adimen=1819, 0.5s/h_best_c=1933, 2s/frio=1893, 2s/h_adimen=1819, 2s/h_best_c=1933
+  ta26: 0.5s/frio=1951, 0.5s/h_adimen=1865, 0.5s/h_best_c=1939, 2s/frio=1934, 2s/h_adimen=1865, 2s/h_best_c=1926
+  ta27: 0.5s/frio=2091, 0.5s/h_adimen=1991, 0.5s/h_best_c=2085, 2s/frio=2034, 2s/h_adimen=1982, 2s/h_best_c=2006
+  ta28: 0.5s/frio=1995, 0.5s/h_adimen=1844, 0.5s/h_best_c=1988, 2s/frio=1955, 2s/h_adimen=1843, 2s/h_best_c=1946
+  ta29: 0.5s/frio=1860, 0.5s/h_adimen=1842, 0.5s/h_best_c=1857, 2s/frio=1860, 2s/h_adimen=1835, 2s/h_best_c=1857
+  ta30: 0.5s/frio=1933, 0.5s/h_adimen=1824, 0.5s/h_best_c=1928, 2s/frio=1875, 2s/h_adimen=1824, 2s/h_best_c=1900
+  ta31: 0.5s/frio=2134, 0.5s/h_adimen=2077, 0.5s/h_best_c=2120, 2s/frio=2134, 2s/h_adimen=2077, 2s/h_best_c=2120
+  ta32: 0.5s/frio=2224, 0.5s/h_adimen=2163, 0.5s/h_best_c=2222, 2s/frio=2223, 2s/h_adimen=2163, 2s/h_best_c=2222
+  ta33: 0.5s/frio=2348, 0.5s/h_adimen=2186, 0.5s/h_best_c=2347, 2s/frio=2299, 2s/h_adimen=2186, 2s/h_best_c=2333
+  ta34: 0.5s/frio=2245, 0.5s/h_adimen=2095, 0.5s/h_best_c=2245, 2s/frio=2245, 2s/h_adimen=2095, 2s/h_best_c=2245
+  ta35: 0.5s/frio=2226, 0.5s/h_adimen=2182, 0.5s/h_best_c=2226, 2s/frio=2226, 2s/h_adimen=2182, 2s/h_best_c=2226
+  ta36: 0.5s/frio=2365, 0.5s/h_adimen=2081, 0.5s/h_best_c=2353, 2s/frio=2334, 2s/h_adimen=2081, 2s/h_best_c=2353
+  ta37: 0.5s/frio=2168, 0.5s/h_adimen=2091, 0.5s/h_best_c=2129, 2s/frio=2168, 2s/h_adimen=2091, 2s/h_best_c=2129
+  ta38: 0.5s/frio=2070, 0.5s/h_adimen=1926, 0.5s/h_best_c=2044, 2s/frio=2070, 2s/h_adimen=1926, 2s/h_best_c=2044
+  ta39: 0.5s/frio=2221, 0.5s/h_adimen=2117, 0.5s/h_best_c=2221, 2s/frio=2221, 2s/h_adimen=2117, 2s/h_best_c=2221
+  ta40: 0.5s/frio=2205, 0.5s/h_adimen=2001, 0.5s/h_best_c=2184, 2s/frio=2205, 2s/h_adimen=2001, 2s/h_best_c=2184
+  ta41: 0.5s/frio=2620, 0.5s/h_adimen=2427, 0.5s/h_best_c=2610, 2s/frio=2605, 2s/h_adimen=2427, 2s/h_best_c=2610
+  ta42: 0.5s/frio=2416, 0.5s/h_adimen=2309, 0.5s/h_best_c=2410, 2s/frio=2416, 2s/h_adimen=2309, 2s/h_best_c=2408
+  ta43: 0.5s/frio=2344, 0.5s/h_adimen=2214, 0.5s/h_best_c=2345, 2s/frio=2338, 2s/h_adimen=2214, 2s/h_best_c=2345
+  ta44: 0.5s/frio=2536, 0.5s/h_adimen=2402, 0.5s/h_best_c=2540, 2s/frio=2534, 2s/h_adimen=2402, 2s/h_best_c=2540
+  ta45: 0.5s/frio=2524, 0.5s/h_adimen=2323, 0.5s/h_best_c=2501, 2s/frio=2522, 2s/h_adimen=2323, 2s/h_best_c=2500
+  ta46: 0.5s/frio=2447, 0.5s/h_adimen=2339, 0.5s/h_best_c=2447, 2s/frio=2447, 2s/h_adimen=2339, 2s/h_best_c=2447
+  ta47: 0.5s/frio=2263, 0.5s/h_adimen=2220, 0.5s/h_best_c=2262, 2s/frio=2263, 2s/h_adimen=2220, 2s/h_best_c=2262
+  ta48: 0.5s/frio=2333, 0.5s/h_adimen=2269, 0.5s/h_best_c=2341, 2s/frio=2333, 2s/h_adimen=2269, 2s/h_best_c=2341
+  ta49: 0.5s/frio=2382, 0.5s/h_adimen=2324, 0.5s/h_best_c=2371, 2s/frio=2382, 2s/h_adimen=2324, 2s/h_best_c=2371
+  ta50: 0.5s/frio=2492, 0.5s/h_adimen=2431, 0.5s/h_best_c=2490, 2s/frio=2492, 2s/h_adimen=2431, 2s/h_best_c=2490
+  ta51: 0.5s/frio=None, 0.5s/h_adimen=3330, 0.5s/h_best_c=3435, 2s/frio=3435, 2s/h_adimen=3330, 2s/h_best_c=3431
+  ta52: 0.5s/frio=3378, 0.5s/h_adimen=3084, 0.5s/h_best_c=3388, 2s/frio=3378, 2s/h_adimen=3084, 2s/h_best_c=3388
+  ta53: 0.5s/frio=3090, 0.5s/h_adimen=2970, 0.5s/h_best_c=3098, 2s/frio=3090, 2s/h_adimen=2970, 2s/h_best_c=3098
+  ta54: 0.5s/frio=3240, 0.5s/h_adimen=2877, 0.5s/h_best_c=3255, 2s/frio=3240, 2s/h_adimen=2877, 2s/h_best_c=3255
+  ta55: 0.5s/frio=3122, 0.5s/h_adimen=3222, 0.5s/h_best_c=3188, 2s/frio=3122, 2s/h_adimen=3222, 2s/h_best_c=3188
+  ta56: 0.5s/frio=3066, 0.5s/h_adimen=3089, 0.5s/h_best_c=3134, 2s/frio=3066, 2s/h_adimen=3089, 2s/h_best_c=3134
+  ta57: 0.5s/frio=3245, 0.5s/h_adimen=3290, 0.5s/h_best_c=3261, 2s/frio=3245, 2s/h_adimen=3290, 2s/h_best_c=3261
+  ta58: 0.5s/frio=3372, 0.5s/h_adimen=3122, 0.5s/h_best_c=3365, 2s/frio=3372, 2s/h_adimen=3122, 2s/h_best_c=3365
+  ta59: 0.5s/frio=3080, 0.5s/h_adimen=3111, 0.5s/h_best_c=3126, 2s/frio=3080, 2s/h_adimen=3111, 2s/h_best_c=3126
+  ta60: 0.5s/frio=3116, 0.5s/h_adimen=3039, 0.5s/h_best_c=3122, 2s/frio=3116, 2s/h_adimen=3039, 2s/h_best_c=3122
+  ta61: 0.5s/frio=None, 0.5s/h_adimen=3293, 0.5s/h_best_c=3343, 2s/frio=3350, 2s/h_adimen=3293, 2s/h_best_c=3343
+  ta62: 0.5s/frio=None, 0.5s/h_adimen=3267, 0.5s/h_best_c=3462, 2s/frio=3461, 2s/h_adimen=3267, 2s/h_best_c=3448
+  ta63: 0.5s/frio=None, 0.5s/h_adimen=3073, 0.5s/h_best_c=3233, 2s/frio=3181, 2s/h_adimen=3073, 2s/h_best_c=3233
+  ta64: 0.5s/frio=None, 0.5s/h_adimen=2947, 0.5s/h_best_c=3188, 2s/frio=3188, 2s/h_adimen=2942, 2s/h_best_c=3186
+  ta65: 0.5s/frio=None, 0.5s/h_adimen=3146, 0.5s/h_best_c=3429, 2s/frio=3429, 2s/h_adimen=3146, 2s/h_best_c=3402
+  ta66: 0.5s/frio=None, 0.5s/h_adimen=3184, 0.5s/h_best_c=3287, 2s/frio=3298, 2s/h_adimen=3177, 2s/h_best_c=3287
+  ta67: 0.5s/frio=None, 0.5s/h_adimen=3303, 0.5s/h_best_c=3351, 2s/frio=3296, 2s/h_adimen=3286, 2s/h_best_c=3341
+  ta68: 0.5s/frio=None, 0.5s/h_adimen=3022, 0.5s/h_best_c=3203, 2s/frio=3203, 2s/h_adimen=3022, 2s/h_best_c=3193
+  ta69: 0.5s/frio=None, 0.5s/h_adimen=3335, 0.5s/h_best_c=3550, 2s/frio=3588, 2s/h_adimen=3335, 2s/h_best_c=3525
+  ta70: 0.5s/frio=None, 0.5s/h_adimen=3409, 0.5s/h_best_c=3482, 2s/frio=3482, 2s/h_adimen=3409, 2s/h_best_c=3482
+  ta71: 0.5s/frio=None, 0.5s/h_adimen=5602, 0.5s/h_best_c=6036, 2s/frio=None, 2s/h_adimen=5602, 2s/h_best_c=6036
+  ta72: 0.5s/frio=None, 0.5s/h_adimen=5379, 0.5s/h_best_c=5583, 2s/frio=None, 2s/h_adimen=5379, 2s/h_best_c=5583
+  ta73: 0.5s/frio=None, 0.5s/h_adimen=5870, 0.5s/h_best_c=None, 2s/frio=None, 2s/h_adimen=5870, 2s/h_best_c=6050
+  ta74: 0.5s/frio=None, 0.5s/h_adimen=5444, 0.5s/h_best_c=None, 2s/frio=None, 2s/h_adimen=5444, 2s/h_best_c=5678
+  ta75: 0.5s/frio=None, 0.5s/h_adimen=5848, 0.5s/h_best_c=None, 2s/frio=None, 2s/h_adimen=5848, 2s/h_best_c=6029
+  ta76: 0.5s/frio=None, 0.5s/h_adimen=None, 0.5s/h_best_c=5887, 2s/frio=None, 2s/h_adimen=5691, 2s/h_best_c=5887
+  ta77: 0.5s/frio=None, 0.5s/h_adimen=None, 0.5s/h_best_c=5905, 2s/frio=None, 2s/h_adimen=5678, 2s/h_best_c=5905
+  ta78: 0.5s/frio=None, 0.5s/h_adimen=5647, 0.5s/h_best_c=5700, 2s/frio=None, 2s/h_adimen=5647, 2s/h_best_c=5700
+  ta79: 0.5s/frio=None, 0.5s/h_adimen=5485, 0.5s/h_best_c=5749, 2s/frio=None, 2s/h_adimen=5485, 2s/h_best_c=5749
+  ta80: 0.5s/frio=None, 0.5s/h_adimen=5544, 0.5s/h_best_c=5505, 2s/frio=None, 2s/h_adimen=5544, 2s/h_best_c=5493
+Wrote phase1_cpsat_taillard.csv/json/md; wall 81.3
+--- budget 0.5s ---
+  frio: sol=59/80 gap_mean=21.35% gap_med=21.73% opt=0
+  hint_adimensional: sol=78/80 gap_mean=14.42% gap_med=15.13% opt=0
+  hint_best_classical_nondelay: sol=77/80 gap_mean=19.36% gap_med=19.85% opt=0
+  0.5s_hint_adimensional_vs_frio: W/T/L=69/2/9 cold_no_sol=19 p=3.41e-09 rb=+0.885 net=+93.5
+  0.5s_hint_best_classical_nondelay_vs_frio: W/T/L=56/8/16 cold_no_sol=18 p=5.55e-03 rb=+0.434 net=+5.5
+--- budget 2.0s ---
+  frio: sol=70/80 gap_mean=19.28% gap_med=19.15% opt=0
+  hint_adimensional: sol=80/80 gap_mean=13.71% gap_med=14.57% opt=0
+  hint_best_classical_nondelay: sol=80/80 gap_mean=18.01% gap_med=17.76% opt=0
+  2s_hint_adimensional_vs_frio: W/T/L=69/0/11 cold_no_sol=10 p=1.13e-09 rb=+0.837 net=+87.5
+  2s_hint_best_classical_nondelay_vs_frio: W/T/L=46/5/29 cold_no_sol=10 p=8.96e-01 rb=-0.019 net=-1.9
+--- Phase 1.4 CP-SAT warm-start: 85.9 s ---
+
+=== Regenerate figures ===
+Figures written to ./figures
+--- Regenerate figures: 5.6 s ---
+
+=== pytest suite ===
+............................                                             [100%]
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.11.7-final-0 _______________
+
+Name                     Stmts   Miss  Cover   Missing
+------------------------------------------------------
+src/jssp/__init__.py         7      0   100%
+src/jssp/cpsat.py           75      0   100%
+src/jssp/gt.py             114      0   100%
+src/jssp/instances.py       62      0   100%
+src/jssp/invariance.py      72      0   100%
+src/jssp/rollout.py         87      0   100%
+src/jssp/rules.py           39      0   100%
+src/jssp/stats.py           40      0   100%
+------------------------------------------------------
+TOTAL                      496      0   100%
+Required test coverage of 100% reached. Total coverage: 100.00%
+28 passed in 6.42s
+--- pytest suite: 8.3 s ---

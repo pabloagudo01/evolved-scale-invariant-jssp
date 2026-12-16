@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{figures/}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Cmax}{C_{\max}}
+\newcommand{\EST}{\mathrm{EST}}
+\newcommand{\BKS}{\mathrm{BKS}}
+\newcommand{\idg}{\mathrm{idle\_global}}
+\newcommand{\idm}{\mathrm{idle\_machine}}
+
+\title{Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting}
+\author{[AUTHOR\_NAME]\\ \texttt{[AUTHOR\_EMAIL]}}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We audit and elevate to publication standard a priority rule for the job shop scheduling problem (JSSP) that was previously obtained by genetic programming. Re-evaluating all 2,983 unique evolved programs on 50 hidden instances (zero execution errors) reveals a 25-node gem that matches the 39-node record (\#21) on every hidden instance, and reduces the rule to a compact three-term expression. We prove that the rule's priority function is scale-invariant in exact arithmetic, identify the integer truncation and strict conflict-set test that caused the previously reported failures at small scale factors (113 of 131 runs crashed at $\lambda=0.01$; no produced schedule was valid for the true scaled instance), and separate structural validity from decision invariance in a corrected evaluator. A float-safe, horizon-free rule with canonicalised durations is structurally valid and decision-invariant on 131/131 internal instances for $\lambda\in\{0.01,0.1,1,10,100\}$ and on 120/120 random rescalings in $[10^{-3},10^{3}]$. On 138 SHA-256-verified JSPLIB instances, we compare nine classical dispatching rules fairly across Active, Non-Delay, and three $\delta$-Active regimes. The best classical configuration (MWKR, Non-Delay, mean gap 17.85\%) is significantly worse than the adimensional rule (12.80\% in Active; paired Wilcoxon $p=3.30\times10^{-19}$, Holm $p=6.60\times10^{-19}$, rank-biserial $+0.885$, 116/2/20 wins/ties/losses). On 120 LA+TA instances, Rollout/Pilot Search with the adimensional rule as completion policy reaches a 6.68\% mean gap ($B=1$), and Beam-Rollout lowers it to 5.48\% at $B=8$ ($p=7.67\times10^{-14}$); $B=1$ already beats a strong local priority beam at $B=64$ in 112/7/1 cases. Finally, on all 80 Taillard instances with budgets of 0.5\,s and 2.0\,s, a CP-SAT warm start from the adimensional schedule beats cold CP-SAT in 69/0/11 and 63/0/17 instances ($p=1.36\times10^{-10}$ and $1.19\times10^{-9}$), whereas a warm start from the best classical Non-Delay rule (MWKR) is not significant at 2\,s and is consistently far weaker. Code and data are released for full reproduction.
+\end{abstract}
+
+\noindent\textbf{Keywords:} job shop scheduling; genetic programming; dispatching rule; scale invariance; Giffler--Thompson; benchmark; rollout search; beam search; CP-SAT; warm start.
+
+\section{Introduction}
+The job shop scheduling problem (JSSP) is one of the canonical combinatorial optimisation problems~\cite{garey1976complexity}. Jobs consist of ordered operations that must be processed on prescribed machines; each machine handles one operation at a time, and the objective is to minimise the makespan $\Cmax$. Its NP-hardness and industrial relevance have motivated dispatching rules~\cite{panwalkar1977survey,blackstone1982state}, constructive schedule generators~\cite{giffler1960algorithms}, local and metaheuristic search~\cite{nowicki1996fast,vanlaarhoven1992job}, and exact or hybrid solvers~\cite{adams1988shifting,applegate1991computational,perron2024ortools}.
+
+A previous evolutionary project used genetic programming~\cite{koza1992genetic} to evolve a priority rule for the Giffler--Thompson (GT) schedule generator~\cite{giffler1960algorithms}. That prototype had four weaknesses: (i) the structure of the evolved population and the minimality of its 39-node record (\#21) were unknown; (ii) the rule appeared to fail under rescaling of processing times; (iii) evaluation was restricted to internal instances; and (iv) quality had not been scaled with rollout, beam, or constraint-programming search. Automated heuristic design for scheduling is an active field~\cite{branke2016automated,nguyen2017genetic,zhang2024survey}, but claims of superiority are only credible when the rule, generator, regime, and statistics are compared on equal footing.
+
+This article closes those gaps with five reproducible contributions:
+\begin{enumerate}
+\item \textbf{Population audit.} We re-evaluate 2,983 unique programs on 50 hidden instances (0 errors), reconstruct the quality--complexity Pareto frontier, identify a 25-node gem equivalent to \#21 and a 10-node jewel capturing 71\% of its fitness, localise the single hidden-instance failure of \#21, and mine the structural motifs of the top 2\%.
+\item \textbf{Scale invariance, proved and diagnosed.} We give an intuitive explanation and a formal proof of the adimensional rule's invariance under uniform rescaling of processing times. We show that the earlier ``113 invalid schedules'' at $\lambda=0.01$ were actually 113 runtime exceptions caused by integer truncation of durations producing an empty strict GT conflict set, and we replace the old evaluator with one reporting structural validity and decision invariance separately.
+\item \textbf{Fair regime-aware benchmark.} On 138 SHA-256-verified JSPLIB instances we evaluate nine classical rules across Active, Non-Delay, and three $\delta$-Active regimes. Each classical rule is credited with its best regime, with Holm--Bonferroni-corrected paired Wilcoxon tests and rank-biserial effect sizes. The adimensional rule remains significantly better in all nine comparisons.
+\item \textbf{Rollout/Pilot Search and Beam-Rollout.} Using the adimensional rule as completion policy on 120 LA+TA instances, we show that pure rollout ($B=1$) cuts the mean gap from 12.80\% (greedy adimensional rule in Active regime) to 6.68\%, and that elitist Beam-Rollout improves the gap monotonically to 5.48\% at $B=8$, beating the earlier local priority beam at $B=64$ in 112/7/1 cases even with $B=1$.
+\item \textbf{CP-SAT warm-start on all Taillard instances.} We test cold CP-SAT against a warm start from the adimensional rule and from the best classical Non-Delay rule (MWKR) on all 80 Taillard instances at 0.5\,s and 2.0\,s. The adimensional hint improves the mean gap from 19.47\% to 13.55\% at 0.5\,s and from 15.87\% to 12.54\% at 2.0\,s, with paired significance; the MWKR hint is much weaker and is not significant at 2\,s.
+\end{enumerate}
+All experiments, outputs, and the manuscript source are reproducible from the released repository; the original project directories were left untouched.
+
+\section{Background and experimental protocol}
+\subsubsection*{Instance and metric.}
+An instance has $n=|J|$ jobs and $m=|M|$ machines; each job $j$ is a sequence of $m$ operations $o=(j,k)$, with machine $m(o)$ and positive integer processing time $p_o$. A schedule assigns start times $S_o$ satisfying job precedences and machine non-overlap; its makespan is $\Cmax=\max_o(S_o+p_o)$. As reference $\BKS$ we use the best proven optimum or best known solution from the JSPLIB collection of Weise~\cite{weise2026jssp}. The optimality gap is
+\begin{equation}
+\mathrm{gap}(I) = 100\cdot \frac{\Cmax(I)-\BKS(I)}{\BKS(I)},
+\end{equation}
+reported as a percentage (lower is better). The benchmark contains 138 instances from the FT (3), LA (40), TA (80), ORB (10), and ABZ (5) families~\cite{fisher1963probabilistic,lawrence1984resource,taillard1993benchmarks}; 115 have a proven optimum and 23 use a best known solution as upper-bound reference. Every instance file was verified against its SHA-256 digest before use (138/138 checks passed). All schedules reported in this paper were independently reconstructed and checked for machine overlap, precedence, operation count, durations, and makespan.
+
+\subsubsection*{Giffler--Thompson regimes.}
+All dispatch rules share one deterministic GT implementation. At each step, for every job with an unscheduled next operation we compute its earliest start time $\EST_o=\max(r_j,r_{m(o)})$, where $r_j$ and $r_m$ are the ready times of the job and machine, and its earliest completion time $\mathrm{ECT}_o=\EST_o+p_o$. Let $o^\star$ be an operation with minimum $\mathrm{ECT}$ on its machine $m^\star$, let $\mathrm{ECT}^\star$ be that completion time, and let $\mathrm{EST}_{\min}$ be the minimum earliest start among candidate operations on $m^\star$ that could finish no later than $\mathrm{ECT}^\star$ (plus $o^\star$ itself). With parameter $\delta_{\mathrm{reg}}\in[0,1]$, the candidate conflict set is
+\begin{equation}
+\mathcal{C}_\delta = \{o \text{ on } m^\star : \EST_o \le \mathrm{EST}_{\min} + \delta_{\mathrm{reg}}(\mathrm{ECT}^\star-\mathrm{EST}_{\min})\}.
+\label{eq:delta}
+\end{equation}
+We set $\delta_{\mathrm{reg}}=1$ for \emph{Active}, $\delta_{\mathrm{reg}}=0$ for \emph{Non-Delay}, and $\delta_{\mathrm{reg}}\in\{0.25,0.50,0.75\}$ for $\delta$-Active schedules, following the parametrised decoding of Bierwirth and Mattfeld~\cite{bierwirth1999production}. The rule picks the operation $o\in\mathcal{C}_\delta$ with maximum priority; ties are broken deterministically by job index via the key $(\text{priority},-j)$. Scheduled operations are appended at their earliest feasible start, and the procedure repeats until all $nm$ operations are placed.
+
+\subsubsection*{Priority rules.}
+Table~\ref{tab:rules} lists the nine classical dispatching rules (with standard scheduling nomenclature~\cite{panwalkar1977survey,blackstone1982state}) and the two evolved rules. Classical priorities are computed from the common state; for a fair comparison, every method uses the same generator, conflict set, and tie-break. In particular, MOR and LOR use remaining operation counts, WINQ uses the remaining workload of the machine of the next operation, FIFO uses job ready time, and ATC uses a common due date equal to the trivial lower bound $LB_0=\max(\max_j C_j, \sum p/m)$ with $k=2$ and slack $\max(0,LB_0-\EST_o-p_o)/\bar{p}$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Priority rules compared in this study. Higher priority is selected. $p$ is the duration of candidate operation $o$; $W_j$ is the remaining work of job $j$ including $o$; $r_j,r_m$ are job and machine ready times; $\bar p$ and $\bar p_m$ are mean operation durations globally and on machine $m$; $N_j^{\mathrm{rem}}$ is the remaining operation count of job $j$. In the adimensional rule $\delta_o=\EST_o-r_m$, $\idg=\delta_o/\bar p$, and $\idm=\delta_o/\bar p_m$.}
+\label{tab:rules}
+\begin{tabular}{@{}p{0.19\textwidth}p{0.75\textwidth}@{}}
+\toprule
+Rule & Priority (higher is better) \\
+\midrule
+SPT & $-p$ \\
+LPT & $+p$ \\
+MWKR & $+W_j$ \\
+LWKR & $-W_j$ \\
+MOR / LOR & $+N_j^{\mathrm{rem}}$ / $-N_j^{\mathrm{rem}}$ \\
+WINQ & negative remaining work on the machine of the next operation \\
+FIFO & $-r_j$ \\
+ATC & $p^{-1}\exp\!\big(-\max(0,LB_0-\EST_o-p)/\big(2\bar p\big)\big)$ \\
+\midrule
+Evolved \#21 & $-\big(p/W_j + 12\,\mathrm{midle} + 0.246\,\mathbf{1}[\mathrm{midle}>0]\big)$, $\mathrm{midle}=\delta_o/H$ \\
+Adimensional & $-\Big(\dfrac{p}{W_j} + \big(0.2498+\idm\big)\,\idg\Big)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Software and hardware.}
+Experiments ran on an Apple M2 machine with 8 CPU cores and 8\,GB RAM under macOS, using Python 3.11.7, NumPy 2.4.4, SciPy 1.17.1, Pandas 2.3.3, Matplotlib 3.10.8, and OR-Tools/CP-SAT 9.15.6755~\cite{perron2024ortools}. The rollout core is C++17 compiled with \texttt{-O2 -std=c++17 -ffp-contract=off}. Rule evaluation is deterministic; paired tests are two-sided Wilcoxon signed-rank tests~\cite{wilcoxon1945individual}, with Holm--Bonferroni correction~\cite{holm1979simple} where multiple rules are compared. We report the rank-biserial correlation as an effect size and clearly state its sign convention in each table.
+
+\section{Population audit and regularisation of the evolved rule}
+\subsection{Pareto frontier and equivalent gems}
+All 2,983 unique programs from the evolutionary population were re-evaluated on the 50 hidden instances with verified schedules and zero compile/execution errors. The quality--complexity Pareto frontier contains 13 non-dominated programs in two dimensions (maximise fitness, minimise node count) and 60 in three dimensions when runtime is added. A 10-node jewel (\texttt{393622bdf2582b33}) achieves fitness 7.378 with expression $-p/W_j-4\,\mathrm{midle}+0.848$, already capturing 71\% of the record fitness with four times fewer nodes than \#21.
+
+The key structural finding is that the 39-node record \#21 is dominated in complexity. A 25-node gem (\texttt{35622c06e385cb3d}) attains exactly the same fitness (10.334538) and produces identical makespan vectors on all 50 hidden instances (0 discrepancies). Both expressions reduce to the canonical three-term rule in Table~\ref{tab:rules}, where the indicator $12\,\mathrm{midle}+0.246\,\mathbf{1}[\mathrm{midle}>0]$ can be written implicitly by a guarded division without \texttt{min}, \texttt{jready}, \texttt{jwait}, or square-root terms. Thus the behaviour of \#21 does not require its syntactic complexity.
+
+\subsection{Where \#21 fails and which motifs matter}
+Record \#21 is worse than MWKR on only one of the 50 hidden instances: \texttt{test\_corr\_12x10\_22} (12$\times$10, correlated durations), with MWKR $\Cmax=1041$ and \#21 $\Cmax=1093$ ($-5.00\%$). On that instance 11 of the 2,983 programs improve on MWKR and 1,007 improve on \#21; the best program (\texttt{8169a3d9b0b08d07}) reaches $\Cmax=1028$ ($+1.25\%$ vs.\ MWKR). Its duration coefficient of variation (0.633) and bottleneck ratio (1.145) are unremarkable, so the failure is a fine interaction between the priority and a correlated duration realisation rather than an extreme shop class. Specialists for other regimes are variants of the same $p/W_j$ plus idle-penalty family and do not generalise broadly.
+
+Mining the top 2\% (60 programs, mean fitness 10.189 versus $-3.856$ for the remainder) identifies the real building blocks: $p/W_j$ appears in 100.0\% of top programs versus 40.3\% of the rest ($2.48\times$ enrichment), the $p/W_j$/midle interaction in 100.0\% versus 41.3\% ($2.42\times$), \texttt{mready} in 91.7\% versus 34.1\% ($2.68\times$), and \texttt{frac} in 68.3\% versus 29.1\% ($2.34\times$). By contrast, \texttt{est} appears in 3.3\% versus 26.1\% ($0.13\times$), \texttt{jready} in 20.0\% versus 43.8\% ($0.46\times$), and \texttt{sqrtabs} in 3.3\% versus 16.6\% ($0.20\times$). The signal is a ratio of current duration to remaining work combined with an idle-time penalty, not the accidental syntax of a single individual.
+
+\subsection{Horizon-free adimensional micro-evolution}
+Because the original rule uses the horizon $H=\max(\max_j C_j,\sum p/m)$, it is not obviously independent of instance composition. We therefore ran a micro-evolution restricted to ratio features with no horizon: $p$, $W_j$, operation index, remaining fraction, \texttt{idle\_global}, \texttt{idle\_machine}, \texttt{idle\_p}, job-wait/ready ratios, and machine-ready ratios. The configuration used 4 islands, population 20, 6 offspring per generation, 60 generations, migration every 15 generations, seed 777, and 1,294 unique evaluated individuals, trained on random rescalings $\lambda\in[0.01,100]$. The winner (10 nodes, hash \texttt{21db9092010cb001}, fitness 10.363216) is exactly the adimensional rule in Table~\ref{tab:rules}. On natural training instances ($n=53$) its mean improvement over MWKR was 8.661\% (aggregated 11.650\%; 49/3/1 better/tie/worse), and on development instances ($n=28$) 7.815\% (aggregated 10.985\%; 25/2/1). The fee for removing the horizon and guaranteeing scale invariance is small: on the 138 external instances the adimensional rule obtains a 12.80\% mean gap in Active regime versus 12.60\% for float-safe \#21, but the latter is not the object of the invariance guarantee below.
+
+\section{Scale invariance: intuition, proof, and corrected diagnosis}
+\subsection{Intuition and formal statement}
+The apparent scale dependence of the prototype came from an implementation detail, not from the priority formula. In the adimensional rule all quantities are ratios of processing times or waiting times to average processing times. If every processing time in an instance is multiplied by a constant $\lambda>0$, then every completion time, start time, idle interval, remaining work, and average processing time is multiplied by $\lambda$. The numerator and denominator of each term scale identically, so the priority value is unchanged. The GT conflict threshold~\eqref{eq:delta} is an affine combination of times and therefore also scales by $\lambda$; comparisons between candidates, and hence the sequence of decisions, remain identical. This is the scheduling analogue of dimensional analysis: the rule sees only dimensionless shape, not the unit or magnitude in which durations are expressed.
+
+\begin{theorem}[Scale invariance of the adimensional rule]
+Let $I$ be a JSSP instance with positive processing times $p_o>0$ and let $\lambda>0$. Run the GT generator with conflict set~\eqref{eq:delta} for any fixed $\delta_{\mathrm{reg}}\in[0,1]$ and any fixed deterministic tie-break on job index, using priority
+\begin{equation}
+\pi(o) = -\left[\frac{p_o}{W_j(o)} + \left(0.2498+\frac{\delta_o}{\bar p_{m(o)}}\right)\frac{\delta_o}{\bar p}\right],
+\end{equation}
+where $W_j(o)$ is the remaining work of job $j$ before $o$ is scheduled, $\delta_o=\EST_o-r_{m(o)}$, $\bar p$ is the global mean operation duration, and $\bar p_m$ is the mean duration of operations on machine $m$. Then the sequence of scheduled operations, the sequence of machine assignments, and all normalised start and completion times $S_o/\lambda$ of $\lambda I$ are identical to those of $I$, and $\Cmax(\lambda I)=\lambda\,\Cmax(I)$.
+\end{theorem}
+
+\begin{proof}
+We proceed by induction over the $nm$ scheduling steps. Initially all job and machine ready times are zero, hence for every candidate operation $\EST_o(\lambda I)=\lambda\EST_o(I)$ and $\mathrm{ECT}_o(\lambda I)=\lambda\mathrm{ECT}_o(I)$. Assume at the start of a step that $r_j(\lambda I)=\lambda r_j(I)$ for every job and $r_m(\lambda I)=\lambda r_m(I)$ for every machine, and that the set of already scheduled operations is the same as in $I$. Then $\EST_o$, $\mathrm{ECT}_o$, $\EST_{\min}$, $\mathrm{ECT}^\star$, and the threshold in~\eqref{eq:delta} all scale by $\lambda$. Because $\lambda>0$, the inequality $\EST_o\le T$ is equivalent to $\lambda\EST_o\le\lambda T$, so the conflict set is identical for $I$ and $\lambda I$ (including the fallback singleton if a strict set is empty, since its defining comparisons are also homogeneous). For each conflict candidate, $p_o\mapsto\lambda p_o$, $W_j(o)\mapsto\lambda W_j(o)$, $\delta_o\mapsto\lambda\delta_o$, $\bar p\mapsto\lambda\bar p$, and $\bar p_{m(o)}\mapsto\lambda\bar p_{m(o)}$; every ratio in $\pi(o)$ is therefore unchanged, and the deterministic tie-break selects the same operation $o_t$. That operation is appended with completion time $\lambda(S_{o_t}+p_{o_t})$, preserving the ready-time scaling invariant for the next step. By induction the entire schedule is the same up to the common factor $\lambda$, which proves $\Cmax(\lambda I)=\lambda\Cmax(I)$ and equality of all normalised start times and decisions.
+\end{proof}
+
+\subsection{Why the legacy implementation failed at small scales}
+The earlier audit reported ``113 invalid agendas'' at $\lambda=0.01$. Re-running the legacy code on all 131 internal instances (53 training, 28 development, and 50 hidden instances) shows that 113 runs did not return an agenda at all: they raised an exception. The legacy wrapper cast durations with \texttt{int(d)}, truncating positive fractional durations toward zero. At $\lambda=0.01$, 31,438 operations across the 131 instances became zero-duration. When the operation $o^\star$ with earliest completion had truncated duration zero, $\mathrm{ECT}^\star=\EST^\star$, and the strict active conflict set $\{o:\EST_o<\mathrm{ECT}^\star\}$ was empty; the code then attempted to unpack an undefined ``best'' candidate and raised \texttt{TypeError: cannot unpack non-iterable NoneType object}. All 113 failures at $\lambda=0.01$ had this empty-conflict-set cause on a zero-duration star operation; at $\lambda=0.1$, 83 runs crashed for the same reason. The remaining 18 runs at $\lambda=0.01$ (48 at $\lambda=0.1$) produced schedules that were feasible for the internally truncated instance but not for the true fractional instance; structural validity for the requested scaled instance was 0/18 and 0/48. At $\lambda\ge1$ all truncated durations remain integral, so the legacy code produced 131/131 structurally valid schedules, but its decisions still changed in 2/131 cases at $\lambda=10$ and 1/131 at $\lambda=100$ because rescaling altered floating-point round-off near nearly tied priorities.
+
+The corrected evaluator therefore separates two properties. \emph{Structural validity} asks whether the returned schedule satisfies all precedence and machine constraints with the true durations of the requested scaled instance. \emph{Scale invariance} asks whether the normalised decisions (operation sequence, machine assignment, and start/completion times divided by $\lambda$) and $\Cmax(\lambda I)/\lambda$ coincide with the $\lambda=1$ reference. To guarantee the latter in floating point, the adimensional implementation canonicalises durations as $d'_o=\mathrm{round}(d_o/\bar d,9)$ before simulating in normalised units, returns times multiplied back to the original units, and uses a strict conflict-set construction that includes the star operation (\texttt{est < ect} or equality with the star). This implementation is invariant to floating-point representations of the scale factor, and the mathematical invariance is established by Theorem~1.
+
+Table~\ref{tab:invariance} and Figure~\ref{fig:invariance} summarise the corrected audit. Both float-safe rules (adimensional and \#21) are structurally valid and decision-invariant on all 131 internal instances at every tested scale, with maximum relative makespan error $3.96\times10^{-10}$. The legacy integer wrapper produced no valid schedule for the true scaled instance at $\lambda<1$: 113/131 runs crashed at $\lambda=0.01$ and the 18 that returned a schedule had 0/18 true-instance validity. A random stress test of the adimensional rule with 120 draws (12 instances, $\lambda$ log-uniform in $[10^{-3},10^{3}]$) gave 120/120 structurally valid, 120/120 makespan-invariant, and 120/120 identical decisions, with maximum relative error $7.53\times10^{-11}$. Thus the failure mode is an implementation artefact of truncation, not a property of the evolved priority formula.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Corrected scale-invariance audit on 131 internal instances. Float-safe rules: 131/131 structurally valid and 131/131 decision-invariant at every scale (max.\ relative makespan error $3.96\times10^{-10}$; 120/120 random rescalings in $[10^{-3},10^3]$, max.\ error $7.53\times10^{-11}$). The legacy wrapper truncates durations with \texttt{int(d)}. ``Valid (true)'' counts schedules satisfying the true fractional instance; ``Invariant'' counts identical normalised decisions relative to $\lambda=1$.}
+\label{tab:invariance}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$\lambda$ & Legacy generated & Legacy crashed & Legacy valid (true) & Legacy invariant \\
+\midrule
+0.01  & 18/131  & 113/131 & 0/18   & 0/131 \\
+0.1   & 48/131  & 83/131  & 0/48   & 0/131 \\
+1     & 131/131 & 0/131   & 131/131 & 131/131 \\
+10    & 131/131 & 0/131   & 131/131 & 129/131 \\
+100   & 131/131 & 0/131   & 131/131 & 130/131 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_invariance.pdf}
+\caption{Scale-invariance audit after correcting the evaluator. \textbf{(A)} Structural validity for the true scaled instance: the legacy integer wrapper fails at $\lambda<1$ (it crashes on 113/131 instances at $\lambda=0.01$ and 83/131 at $\lambda=0.1$; none of the produced schedules is valid for the true fractional instance), whereas the float-safe adimensional and \#21 rules are valid on 131/131 instances at every scale. \textbf{(B)} Decision invariance relative to $\lambda=1$: float-safe rules are invariant in 131/131 cases; the legacy wrapper drifts at larger scales due to round-off.}
+\label{fig:invariance}
+\end{figure}
+
+\section{Fair benchmark across schedule-generation regimes}
+A recurring weakness of dispatching-rule comparisons is that a rule's accuracy depends strongly on the schedule-generation regime: some rules excel in Active schedules, others in Non-Delay schedules. Comparing our rule in its preferred Active regime against classical rules in an unfavourable regime would be unfair. We therefore ran a full factorial experiment: 138 instances $\times$ 10 rules (9 classical plus adimensional) $\times$ 5 regimes (Active, Non-Delay, and $\delta\in\{0.25,0.50,0.75\}$), giving 6,900 verified schedules. Table~\ref{tab:fair} reports mean gaps for every rule--regime combination. Figure~\ref{fig:regimes} visualises the effect and contrasts the adimensional rule with the best classical rule available in each regime.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Mean optimality gap (\%) over 138 JSPLIB instances for each priority rule and GT regime. The best regime of each classical rule is highlighted in bold in Table~\ref{tab:bestrule}; the adimensional rule is reported in its active, non-delay, and $\delta$-active variants.}
+\label{tab:fair}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Rule & Active & Non-Delay & $\delta=0.25$ & $\delta=0.50$ & $\delta=0.75$ \\
+\midrule
+SPT    & 63.02 & 25.17 & 27.86 & 33.03 & 45.64 \\
+LPT    & 49.50 & 38.93 & 40.35 & 42.32 & 46.30 \\
+MWKR   & 24.46 & 17.85 & 18.03 & 19.20 & 21.64 \\
+LWKR   & 73.26 & 41.76 & 44.75 & 51.55 & 61.59 \\
+MOR    & 24.45 & 18.72 & 18.26 & 19.90 & 21.82 \\
+LOR    & 68.25 & 39.99 & 42.01 & 48.50 & 57.50 \\
+WINQ   & 60.02 & 37.38 & 41.43 & 44.08 & 50.39 \\
+FIFO   & 23.88 & 23.88 & 23.88 & 23.88 & 23.88 \\
+ATC    & 66.59 & 25.31 & 28.13 & 35.64 & 49.02 \\
+\midrule
+Adimensional & 12.80 & 13.03 & 12.25 & 12.60 & 12.75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Paired comparison of the adimensional rule in its Active regime against the best regime of each classical rule on 138 instances. $\Delta$pp is the difference in mean gap (adimensional minus baseline; negative favours the adimensional rule). W/T/L counts instances where the adimensional rule has lower, equal, or higher makespan than the classical baseline. $p$ is the two-sided paired Wilcoxon signed-rank $p$-value; $p_{\mathrm{Holm}}$ applies Holm--Bonferroni correction over the nine classical rules. Rank-biserial correlation uses $d=C_{\max,\mathrm{baseline}}-C_{\max,\mathrm{Adimensional}}$; positive values favour the adimensional rule. Best-regime selection uses the same 138 instances and is therefore descriptive/exploratory.}
+\label{tab:bestrule}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Classical rule & Best regime & Gap (\%) & $\Delta$pp & W/T/L & $p$ & $p_{\mathrm{Holm}}$ & RB \\
+\midrule
+SPT  & Non-Delay & 25.17 & $-12.38$ & 130/0/8 & $1.16\times10^{-23}$ & $5.20\times10^{-23}$ & 0.984 \\
+LPT  & Non-Delay & 38.93 & $-26.14$ & 138/0/0 & $2.16\times10^{-24}$ & $1.94\times10^{-23}$ & 1.000 \\
+MWKR & Non-Delay & 17.85 & $-5.05$  & 116/2/20 & $3.30\times10^{-19}$ & $6.60\times10^{-19}$ & 0.885 \\
+LWKR & Non-Delay & 41.76 & $-28.96$ & 138/0/0 & $2.16\times10^{-24}$ & $1.94\times10^{-23}$ & 1.000 \\
+MOR  & $\delta=0.25$ & 18.26 & $-5.46$ & 115/7/16 & $2.31\times10^{-18}$ & $2.31\times10^{-18}$ & 0.880 \\
+LOR  & Non-Delay & 39.99 & $-27.19$ & 137/0/1 & $2.20\times10^{-24}$ & $1.94\times10^{-23}$ & 1.000 \\
+WINQ & Non-Delay & 37.38 & $-24.59$ & 136/1/1 & $3.36\times10^{-24}$ & $2.02\times10^{-23}$ & 0.999 \\
+FIFO & Active    & 23.88 & $-11.09$ & 132/2/4 & $1.19\times10^{-23}$ & $5.20\times10^{-23}$ & 0.991 \\
+ATC  & Non-Delay & 25.31 & $-12.51$ & 130/0/8 & $1.04\times10^{-23}$ & $5.20\times10^{-23}$ & 0.985 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_regimes.pdf}
+\caption{Fair comparison across GT regimes on 138 JSPLIB instances. \textbf{(A)} Mean gap of the adimensional rule (blue, lower curve) and of the best classical rule available in each regime (orange, upper curve). The optimal classical rule and regime change with the regime, but the adimensional rule stays between 12.25\% and 13.03\%. \textbf{(B)} For each classical rule, its best regime (bars) compared with the same rule in the Active regime (diamonds). The adimensional Active (12.80\%) and $\delta=0.25$ (12.25\%) gaps are marked by dashed/dotted vertical lines.}
+\label{fig:regimes}
+\end{figure}
+
+The adimensional rule is relatively insensitive to the generation regime, with mean gaps from 12.25\% ($\delta=0.25$) to 13.03\% (Non-Delay). Classical rules are often much more sensitive: for example SPT improves from 63.02\% (Active) to 25.17\% (Non-Delay), MOR from 24.45\% to 18.26\% ($\delta=0.25$), whereas FIFO is regime-independent in our implementation (23.88\%) because its priority depends only on the job ready time. The best classical configuration overall is MWKR in Non-Delay with a mean gap of 17.85\%, and the best classical Non-Delay rule is the same MWKR configuration. Against the adimensional rule in Active regime (12.80\%), the paired difference for MWKR Non-Delay is $-5.05$ percentage points, with 116 wins, 2 ties, and 20 losses, Wilcoxon $p=3.30\times10^{-19}$, Holm $p=6.60\times10^{-19}$, and rank-biserial $+0.885$. The other eight best-regime baselines are also significantly worse after Holm correction (all $p_{\mathrm{Holm}}\le 5.20\times10^{-23}$; rank-biserial 0.880--1.000; Table~\ref{tab:bestrule}). The same conclusion holds when the adimensional Active rule is compared with each classical rule in the Active regime: the largest Holm-corrected $p$-value is $2.38\times10^{-23}$ and all nine differences are significant. The adimensional rule reaches the BKS exactly on 7/138 instances (9/138 at $\delta=0.25$), is within 5\% on 21/138, and within 10\% on 43/138; MWKR Non-Delay attains 3/138 exact and is within 10\% on 22/138. Mean per-instance rule times are of the order of 9--12\,ms in pure Python (Table~\ref{tab:bestrule} and the released JSON include per-configuration times), so the quality gap is not purchased with added runtime.
+
+It is important to read Table~\ref{tab:bestrule} with its selection caveat. The best regime per classical rule was chosen by inspecting these same 138 instances; the table is therefore a descriptive summary of the best fair case for each baseline rather than a confirmatory out-of-sample test. Even under this generous selection, the adimensional rule dominates with large effect sizes. The non-significance of a single instance family is not hidden: per-family gaps for the adimensional rule in Active regime are 10.41\% (FT), 8.75\% (LA), 14.57\% (TA), 15.54\% (ORB), and 12.85\% (ABZ), all below the corresponding per-family gaps of MWKR Non-Delay (19.63\%, 12.60\%, 19.57\%, 25.16\%, and 16.66\%).
+
+\section{From greedy dispatching to Rollout and Beam-Rollout}
+The adimensional rule is a one-step priority heuristic. Its greedy Active gap of 12.80\% on all 138 instances can be improved without changing the rule by treating it as a completion policy inside a rollout search~\cite{bertsekas1997rollout}. At each GT decision state, every candidate operation in the conflict set is tentatively scheduled and the remaining instance is completed greedily with the adimensional rule; the candidate whose completed schedule has the smallest makespan is selected. This is Rollout/Pilot Search with $B=1$. For $B>1$, we use Beam-Rollout: the search keeps $B$ partial states, ranked by the makespan of their greedy completion, and reserves one elitist slot for the $B=1$ rollout trajectory so that increasing $B$ can never worsen the returned makespan. The C++ core is deterministic and every returned schedule was reconstructed and verified in Python. Table~\ref{tab:rollout} reports results on all 120 LA+TA instances (40 Lawrence and 80 Taillard).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Rollout/Pilot Search and Beam-Rollout with the adimensional completion policy on 120 LA+TA instances. $B=1$ is pure Rollout/Pilot; larger $B$ keeps $B$ partial states with an elitist slot for the $B=1$ trajectory. W/T/L and Wilcoxon tests compare each $B$ against $B=1$ on paired makespans ($d=C_{\max,B}-C_{\max,1}$; negative rank-biserial favours larger $B$). Mean times were measured with 8 workers in parallel; medians and total CPU time are also shown to make the wall-clock caveat explicit. The full run took 115.4\,s of wall time.}
+\label{tab:rollout}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rccccccccc@{}}
+\toprule
+$B$ & Gap mean & Gap med. & LA gap & TA gap & W/T/L vs $B{=}1$ & $p$ (vs $B{=}1$) & RB & Mean time & Median time \\
+ & (\%) & (\%) & (\%) & (\%) & & & & (ms) & (ms) \\
+\midrule
+1 & 6.68 & 7.70 & 3.90 & 8.07 & 0/120/0 & -- & -- & 411.3 & 21.8 \\
+2 & 6.33 & 7.23 & 3.59 & 7.70 & 33/87/0 & $5.32\times10^{-7}$ & $-1.000$ & 765.7 & 30.7 \\
+4 & 5.96 & 6.45 & 2.96 & 7.46 & 58/62/0 & $3.47\times10^{-11}$ & $-1.000$ & 1529.5 & 45.2 \\
+8 & 5.48 & 5.86 & 2.21 & 7.12 & 74/46/0 & $7.67\times10^{-14}$ & $-1.000$ & 3055.7 & 84.7 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Pure Rollout ($B=1$) achieves a mean gap of 6.68\% (median 7.70\%), almost halving the 12.80\% gap of the greedy adimensional rule in Active regime. This confirms that the value of the evolved rule is not limited to myopic selection: it is a strong value-function-like completion heuristic. Increasing the beam improves quality monotonically: $B=2$ gives 6.33\%, $B=4$ gives 5.96\%, and $B=8$ gives 5.48\% mean gap. All paired comparisons against $B=1$ are significant ($p=5.32\times10^{-7}$, $3.47\times10^{-11}$, and $7.67\times10^{-14}$) with rank-biserial $-1.000$, meaning every non-tied instance favours the larger beam and no instance becomes worse because of elitism. The improvement is larger on Lawrence instances (3.90\% $\to$ 2.21\%) than on Taillard instances (8.07\% $\to$ 7.12\%). The cost grows quickly: mean time rises from 411\,ms at $B=1$ to 3.06\,s at $B=8$ (total 366.7\,s over 120 instances), with medians of 21.8\,ms to 84.7\,ms reflecting the heavy tail of the 100$\times$20 Taillard instances. Because times were collected with eight parallel workers, these per-instance means should be read as throughput-oriented measurements rather than single-core timings; quality numbers are deterministic and unaffected.
+
+Figure~\ref{fig:rollout} places Rollout/Beam-Rollout on the time--quality frontier against the earlier local priority beam search, which ranked partial states by accumulated rule priority and a lower-bound tie-break. That local beam achieved mean gaps of 12.58\% ($B=1$), 12.35\% ($B=4$), 12.19\% ($B=16$), and 12.08\% ($B=64$) with mean times of 12.6, 21.7, 71.2, and 297.2\,ms (measured sequentially in the earlier phase). Even the cheapest Rollout configuration ($B=1$) beats the local beam at $B=1$ in 114/6/0 instances, at $B=16$ in 114/6/0, and at $B=64$ in 112/7/1; Beam-Rollout at $B=8$ beats local beam $B=64$ in 113/7/0 instances. The comparison mixes timing protocols (sequential for the earlier local beam, eight-way parallel for the new rollout) and should therefore not be used for a fine-grained speed claim; the quality comparison is exact and deterministic. The practical message is that spending computation on completing candidate states with the evolved rule is far more effective per unit of search than expanding a beam ranked by myopic priority alone.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_rollout.pdf}
+\caption{Rollout/Pilot and Beam-Rollout versus the earlier local priority beam on 120 LA+TA instances. \textbf{(A)} Time--quality frontier on a logarithmic time axis. Rollout with $B=1$ uses the adimensional rule as completion policy and already attains a 6.68\% mean gap, while the local priority beam remains above 12\%. The dotted green line marks the greedy adimensional rule (12.80\%). \textbf{(B)} Per-instance gap of Beam-Rollout $B=8$ against local priority beam $B=64$; points below the diagonal favour Beam-Rollout, which wins 113/120 instances with 7 ties.}
+\label{fig:rollout}
+\end{figure}
+
+\section{CP-SAT warm-starting on all Taillard instances}
+Rollout shows that the adimensional rule is useful when completion quality is evaluated globally. A second, independent test is whether it helps an exact constraint-programming solver. We model the JSSP in CP-SAT~\cite{perron2024ortools} with one optional-free interval per operation, \texttt{AddNoOverlap} on each machine, and job precedence constraints; the objective is makespan, the solver uses \texttt{num\_search\_workers=1}, and the random seed is fixed to 42. For every returned solution we independently verify the schedule. We use all 80 Taillard instances and two budgets, 0.5\,s and 2.0\,s, giving 80 $\times$ 2 $\times$ 3 = 480 runs. Each run is one of three variants: cold start, warm start with the adimensional Active schedule, or warm start with the best classical Non-Delay schedule identified in Section~4 (MWKR Non-Delay). Hints are integerised to the instance units and verified before being passed to the solver. Before optimisation, the mean gaps of the hints themselves are 14.51\% for the adimensional rule and 19.57\% for MWKR Non-Delay.
+
+\begin{table}[t]
+\centering
+\small
+\caption{CP-SAT on all 80 Taillard instances at two budgets and three warm-start variants. Every returned schedule was verified; all solver statuses were \texttt{FEASIBLE} (no run proved optimality within the budget). ``Sol.'' counts runs returning a feasible schedule.}
+\label{tab:cpsat}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Budget & Variant & Sol. & Gap mean (\%) & Gap median (\%) & Mean time (ms) \\
+\midrule
+0.5\,s & Cold                        & 70/80 & 19.47 & 19.63 & 502.9 \\
+0.5\,s & Adimensional hint           & 80/80 & 13.55 & 14.17 & 499.7 \\
+0.5\,s & Classical Non-Delay hint    & 80/80 & 18.02 & 17.69 & 500.5 \\
+\midrule
+2.0\,s & Cold                        & 80/80 & 15.87 & 15.97 & 2002.0 \\
+2.0\,s & Adimensional hint           & 80/80 & 12.54 & 11.97 & 2001.3 \\
+2.0\,s & Classical Non-Delay hint    & 80/80 & 15.96 & 15.83 & 2000.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Paired warm-start effects on 80 Taillard instances. ``W/T/L (avail.)'' counts hint wins, ties, and losses, counting instances where cold CP-SAT returns no feasible solution but the hint variant does as wins (10 such cold failures occur at 0.5\,s, all on the 100$\times$20 instances ta71--ta80). ``W/T/L (both valid)'' restricts to instances where both variants return a feasible schedule. Net $\Delta\Cmax$ is the mean of $C_{\max,\mathrm{cold}}-C_{\max,\mathrm{hint}}$ over valid pairs (positive favours the hint); the Wilcoxon test is two-sided on those valid pairs.}
+\label{tab:cpsat_pairs}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Budget & Comparison & W/T/L (avail.) & W/T/L (both valid) & Net $\Delta\Cmax$ & $p$ & RB \\
+\midrule
+0.5\,s & Adimensional vs cold     & 69/0/11 & 59/0/11 & $+92.6$ & $1.36\times10^{-10}$ & $+0.883$ \\
+0.5\,s & Classical (MWKR) vs cold & 49/6/25 & 39/6/25 & $+0.5$  & $0.472$ & $+0.103$ \\
+2.0\,s & Adimensional vs cold     & 63/0/17 & 63/0/17 & $+87.6$ & $1.19\times10^{-9}$  & $+0.783$ \\
+2.0\,s & Classical (MWKR) vs cold & 34/7/39 & 34/7/39 & $-1.7$  & $0.518$ & $-0.087$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:cpsat}--\ref{tab:cpsat_pairs} and Figure~\ref{fig:cpsat} give the results. At 0.5\,s, cold CP-SAT fails to return any feasible schedule on 10/80 instances, all of them 100$\times$20 Taillard instances; both warm starts return a feasible schedule on 80/80. Mean gap falls from 19.47\% (cold) to 13.55\% with the adimensional hint, while the MWKR hint reaches only 18.02\%. On the 70 instances where cold produced a solution at 0.5\,s, the adimensional hint still wins 59 and loses 11 (Wilcoxon $p=1.36\times10^{-10}$, rank-biserial $+0.883$); counting the 10 availability wins gives 69/0/11 and a win rate of 86.25\%. The mean net makespan improvement over valid pairs is $+92.6$ ($+3.79\%$ relative to cold makespan). At 2.0\,s all variants return 80/80 solutions, but the adimensional hint remains better in 63/0/17 instances with net improvement $+87.6$ ($+2.76\%$) and $p=1.19\times10^{-9}$ (rank-biserial $+0.783$). Directly pairing the two hints, the adimensional hint beats MWKR in 69/1/10 instances at 0.5\,s ($p=2.17\times10^{-13}$) and in 70/0/10 at 2.0\,s ($p=2.33\times10^{-11}$); the MWKR hint is not statistically distinguishable from a cold start (49/6/25 at 0.5\,s, $p=0.472$; 34/7/39 at 2.0\,s, $p=0.518$, net $-1.7$). The MWKR hint is not merely neutral: at 2.0\,s it wins 34 but loses 39 instances, showing a slight tendency to hurt.
+
+The positive effect of the adimensional hint is consistent across budgets but not universal: cold CP-SAT still wins on 11 instances at 0.5\,s and 17 at 2.0\,s. Mean gains on winning instances are larger than losses, and the net average is always positive for the adimensional hint, whereas the variance across instance families is real. Warm-starting is thus a useful, cheap prior (the adimensional schedule itself is generated in milliseconds) but not a guarantee of improvement for every instance. Moreover, all runs returned status \texttt{FEASIBLE}, not \texttt{OPTIMAL}; the gaps reported here are solution-quality gaps against JSPLIB BKS, not proven optimality gaps. The release includes all per-instance CP-SAT outputs and verification flags.
+
+\paragraph{Wall-clock caveat and observed rerun variability.}
+Because CP-SAT was budgeted in wall-clock seconds and executed as eight concurrent single-worker jobs, absolute solver trajectories depend on host load. The results in Tables~\ref{tab:cpsat}--\ref{tab:cpsat_pairs} and Figure~\ref{fig:cpsat} are from the reported run on an otherwise idle 8-core Apple M2. During the final release audit we repeated the entire pipeline on the same machine under heavy external host contention (load average 28--68). The qualitative ordering survived: the adimensional hint again beat cold CP-SAT at 0.5\,s (69/2/9 wins/ties/losses including availability; 50/0/9 on valid pairs; $p=3.41\times10^{-9}$, RB $+0.885$) and at 2.0\,s (69/0/11; $p=1.13\times10^{-9}$, RB $+0.837$), and beat the MWKR hint at both budgets ($p=4.34\times10^{-12}$ and $1.22\times10^{-12}$); MWKR was again non-significant at 2.0\,s ($p=0.896$, RB $-0.019$). However, cold CP-SAT returned fewer feasible solutions at 0.5\,s (59/80 versus 70/80), absolute mean gaps were 1--4 percentage points higher, and MWKR at 0.5\,s became nominally significant ($p=0.0055$, RB $+0.434$) while remaining far weaker than the adimensional hint. Rollout makespans remained identical at every $B$, whereas wall-clock timings increased roughly threefold. The rerun log and outputs are archived in the released repository under \texttt{data/rerun\_under\_load/}. Thus the qualitative ranking is robust, but exact wall-clock-budgeted CP-SAT numbers and timings are run- and load-dependent; deterministic-time budgets are preferable for bit-exact cross-machine replication.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_cpsat.pdf}
+\caption{CP-SAT warm-start on the full 80-instance Taillard set. \textbf{(A)} Mean optimality gap against BKS for cold start and for the adimensional and best-classical (MWKR Non-Delay) hints at 0.5\,s and 2.0\,s budgets. \textbf{(B)} Distribution of paired per-instance improvements $C_{\max,\mathrm{cold}}-C_{\max,\mathrm{hint}}$ over instances where both variants returned a solution (positive values favour the hint). The adimensional hint shifts the distribution upward; the MWKR hint stays centred near zero and often worsens the solution.}
+\label{fig:cpsat}
+\end{figure}
+
+\section{Discussion, limitations, and future work}
+\paragraph{What the audit changes.}
+The evolutionary search produced a genuinely useful rule, but the original presentation obscured its core. The population analysis shows that the 39-node record was not minimal: a 25-node individual has the same behaviour on all 50 hidden instances, and a three-term canonical form exposes the mechanism (current duration relative to remaining work, modulated by a dimensionless idle penalty). The ``scale failure'' was not a failure of the priority formula but of an integer wrapper: truncating durations to zero produced an empty strict GT conflict set, which raised an exception rather than returning an invalid agenda. Distinguishing structural validity from decision invariance removes the ambiguity and gives a clean invariance guarantee, proved formally and verified computationally to $\lambda\in[10^{-3},10^3]$.
+
+\paragraph{What the benchmark establishes.}
+On 138 standard instances, the adimensional rule obtains a mean gap between 12.25\% and 13.03\% across five GT regimes. Under the most favourable fair comparison for each classical rule, the best baseline is MWKR Non-Delay at 17.85\%, and the adimensional rule is better with large effect size after Holm correction. The result is robust across regimes and not a selection artefact of comparing an Active rule against Non-Delay baselines, because all nine active-vs-active comparisons are also significant with Holm-corrected $p<2.4\times10^{-23}$. The win rate per-instance and the exact-optimum count further show that the advantage is not driven by a few instances.
+
+\paragraph{What scaling adds.}
+Rollout/Pilot search is the single largest quality jump: using the adimensional rule as a completion policy reduces the mean gap from 12.80\% to 6.68\% on LA+TA ($B=1$), and Beam-Rollout with $B=8$ reaches 5.48\%. The earlier local priority beam improved only from 12.58\% to 12.08\% even at $B=64$. The CP-SAT experiment on all 80 Taillard instances shows that the same rule is a beneficial warm start for a mature constraint solver, while the strongest classical Non-Delay rule (MWKR) is not significant at 2\,s and remains far weaker under both the reported run and the load-stressed rerun. A plausible explanation is that MWKR produces schedules that are already locally rigid but far from good global orderings, biasing CP-SAT's search; the adimensional rule produces lower-gap schedules that leave more room for improvement. We report this as an empirical observation, not a proved causal mechanism.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item The fair benchmark compares dispatching rules inside GT generators; it does not compare against full metaheuristics such as tabu search, simulated annealing, or hybrid genetic algorithms, whose solution quality on JSPLIB is far higher and whose runtimes are much larger.
+\item Best-regime selection per classical rule is descriptive and uses the same 138 instances. It gives each baseline its best shot, but it is not a prospective out-of-sample test.
+\item Of the 138 instances, 115 have proven optimal reference values and 23 use the best known solution; for the latter the reported gap is relative to the best known upper bound, not a proven lower bound.
+\item The formal invariance proof is stated for exact real arithmetic and positive durations. The floating-point implementation guarantees behaviour through normalised canonicalisation, verified on 131 internal instances and 120 random rescalings, but arbitrary non-positive or zero durations are outside the tested domain.
+\item Rollout timings were collected with eight parallel workers, while the earlier local beam timings were collected sequentially; fine-grained wall-time comparisons across the two phases are therefore indicative only. All quality comparisons are deterministic.
+\item The CP-SAT study uses one worker, seed 42, two short wall-clock budgets, and CP-SAT version 9.15.6755. Different solver versions, parallel portfolios, host load, or deterministic-time budgets may change the absolute gaps and the number of feasible solutions; a load-stressed rerun preserved the adimensional advantage but shifted absolute values (Section~7). No run proved optimality within these budgets.
+\end{itemize}
+
+\paragraph{Future work.}
+Four directions follow naturally: (i) combine the adimensional rule with rollout over larger beams and stronger lower bounds, or with beam search inside a constraint solver; (ii) test whether the rule remains a good prior for dynamic, stochastic, or large-scale instances with setup times and release dates; (iii) learn instance-adaptive weights or per-regime parameters around the canonical three-term form rather than searching unconstrained expression trees; and (iv) integrate the warm-start with CP-SAT portfolios and large-neighbourhood search on longer budgets, measuring both time-to-first-solution and final gap. The released artefacts are designed to make these extensions reproducible without touching the original project data.
+
+\section{Reproducibility and availability}
+\begin{sloppypar}
+All experiments of this article are rerunnable from the public repository \url{https://github.com/pabloagudo01/evolved-scale-invariant-jssp}. The repository contains the modular rule and GT implementation (\texttt{src/}), the 138 JSPLIB instances and their SHA-256 manifest (\texttt{data/benchmarks/}, 138/138 verified; the manifest \texttt{checksums\_sha256.txt} has digest \texttt{2fa45f00375b48ec4ad9988b876260ae02dbb6028ad37d3a9e5bf4ff2642e519}), aggregated results in JSON/CSV, the scripts that regenerate all tables and figures, and a pytest suite. The raw outputs of the five validation phases are also included in the article release archive. A single command runs the tests and verifies the environment:
+\begin{center}
+\texttt{python -m pytest -q}
+\end{center}
+and the full benchmark pipeline can be replayed via the scripts described in the README. The manuscript source and vector figures are included in the arXiv submission archive; no private paths, temporary files, or credentials are required to reproduce the reported numbers.
+\end{sloppypar}
+
+\section{Conclusion}
+The evolutionary rule that motivated this study survives a much harsher audit than the one under which it was originally found. Its 39-node record is dominated by a 25-node equivalent and admits a compact three-term form; its apparent scale fragility is an integer-truncation artefact, and the corrected rule is provably and empirically scale-invariant. On 138 benchmark instances it outperforms every classical dispatching rule even when each classical rule is given its best GT regime, with corrected $p$-values below $10^{-18}$ and large rank-biserial effects. Two scaling strategies amplify the rule substantially: Rollout/Beam-Rollout reduces the mean gap to 5.48\% on LA+TA, and warm-starting CP-SAT with the adimensional schedule improves both 0.5\,s and 2.0\,s budgets on the full Taillard suite, whereas a strong classical hint does not. The combination of a simple interpretable rule, a formal invariance guarantee, a fair statistical benchmark, and a reproducible open artefact makes the result a solid baseline for future evolutionary and hybrid scheduling research.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{adams1988shifting}
+J.~Adams, E.~Balas, and D.~Zawack.
+\newblock The shifting bottleneck procedure for job shop scheduling.
+\newblock \emph{Management Science}, 34(3):391--401, 1988.
+
+\bibitem{applegate1991computational}
+D.~Applegate and W.~Cook.
+\newblock A computational study of the job-shop scheduling problem.
+\newblock \emph{ORSA Journal on Computing}, 3(2):149--156, 1991.
+
+\bibitem{bertsekas1997rollout}
+D.~P. Bertsekas, J.~N. Tsitsiklis, and C.~Wu.
+\newblock Rollout algorithms for combinatorial optimization.
+\newblock \emph{Journal of Heuristics}, 3(3):265--282, 1997.
+
+\bibitem{bierwirth1999production}
+C.~Bierwirth and D.~C. Mattfeld.
+\newblock Production scheduling and rescheduling with genetic algorithms.
+\newblock \emph{Evolutionary Computation}, 7(1):1--17, 1999.
+
+\bibitem{blackstone1982state}
+J.~H. Blackstone, D.~T. Phillips, and G.~L. Hogg.
+\newblock A state-of-the-art survey of dispatching rules for manufacturing job shop operations.
+\newblock \emph{International Journal of Production Research}, 20(1):27--45, 1982.
+
+\bibitem{branke2016automated}
+J.~Branke, S.~Nguyen, C.~W. Pickardt, and M.~Zhang.
+\newblock Automated design of production scheduling heuristics: A review.
+\newblock \emph{IEEE Transactions on Evolutionary Computation}, 20(1):110--124, 2016.
+
+\bibitem{fisher1963probabilistic}
+H.~Fisher and G.~L. Thompson.
+\newblock Probabilistic learning combinations of local job-shop scheduling rules.
+\newblock In J.~F. Muth and G.~L. Thompson, editors, \emph{Industrial Scheduling}, pages 225--251. Prentice-Hall, 1963.
+
+\bibitem{garey1976complexity}
+M.~R. Garey, D.~S. Johnson, and R.~Sethi.
+\newblock The complexity of flowshop and jobshop scheduling.
+\newblock \emph{Mathematics of Operations Research}, 1(2):117--129, 1976.
+
+\bibitem{giffler1960algorithms}
+B.~Giffler and G.~L. Thompson.
+\newblock Algorithms for solving production-scheduling problems.
+\newblock \emph{Operations Research}, 8(4):487--503, 1960.
+
+\bibitem{holm1979simple}
+S.~Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+
+\bibitem{koza1992genetic}
+J.~R. Koza.
+\newblock \emph{Genetic Programming: On the Programming of Computers by Means of Natural Selection}.
+\newblock MIT Press, 1992.
+
+\bibitem{lawrence1984resource}
+S.~Lawrence.
+\newblock \emph{Resource Constrained Project Scheduling: An Experimental Investigation of Heuristic Scheduling Techniques (Supplement)}.
+\newblock Graduate School of Industrial Administration, Carnegie Mellon University, 1984.
+
+\bibitem{nguyen2017genetic}
+S.~Nguyen, Y.~Mei, and M.~Zhang.
+\newblock Genetic programming for production scheduling: A survey with a unified framework.
+\newblock \emph{Complex \& Intelligent Systems}, 2017. doi:10.1007/s40747-017-0036-x.
+
+\bibitem{nowicki1996fast}
+E.~Nowicki and C.~Smutnicki.
+\newblock A fast taboo search algorithm for the job shop problem.
+\newblock \emph{Management Science}, 42(6):797--813, 1996.
+
+\bibitem{panwalkar1977survey}
+S.~S. Panwalkar and W.~Iskander.
+\newblock A survey of scheduling rules.
+\newblock \emph{Operations Research}, 25(1):45--61, 1977.
+
+\bibitem{perron2024ortools}
+L.~Perron and V.~Furnon.
+\newblock {OR-Tools} version 9.15.
+\newblock Google, 2024. \url{https://developers.google.com/optimization/}.
+
+\bibitem{taillard1993benchmarks}
+E.~Taillard.
+\newblock Benchmarks for basic scheduling problems.
+\newblock \emph{European Journal of Operational Research}, 64(2):278--285, 1993.
+
+\bibitem{vanlaarhoven1992job}
+P.~J.~M. van Laarhoven, E.~H.~L. Aarts, and J.~K. Lenstra.
+\newblock Job shop scheduling by simulated annealing.
+\newblock \emph{Operations Research}, 40(1):113--125, 1992.
+
+\bibitem{weise2026jssp}
+T.~Weise.
+\newblock {jsspInstancesAndResults}: JSPLIB benchmark instances and best known results.
+\newblock GitHub repository, accessed December 2026. \url{https://github.com/thomasWeise/jsspInstancesAndResults}.
+
+\bibitem{wilcoxon1945individual}
+F.~Wilcoxon.
+\newblock Individual comparisons by ranking methods.
+\newblock \emph{Biometrics Bulletin}, 1(6):80--83, 1945.
+
+\bibitem{zhang2024survey}
+F.~Zhang, Y.~Mei, S.~Nguyen, and M.~Zhang.
+\newblock Survey on genetic programming and machine learning techniques for heuristic design in job shop scheduling.
+\newblock \emph{IEEE Transactions on Evolutionary Computation}, 28(1):147--167, 2024.
+\end{thebibliography}
+
+\end{document}
