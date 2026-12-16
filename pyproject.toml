@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jssp-scale-invariant"
-version = "1.0.1"
+version = "1.0.2"
 description = "Scale-invariant evolutionary dispatching, fair regime benchmark, rollout search, and CP-SAT warm-starting for the job shop scheduling problem"
 readme = "README.md"
 requires-python = ">=3.10"

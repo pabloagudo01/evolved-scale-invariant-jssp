@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or data, please cite it as below."
 type: software
 title: "Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting"
-version: 1.0.1
-date-released: "2026-12-16"
+version: 1.0.2
+date-released: "2026-12-17"
 authors:
   - family-names: "Agudo Moreno"
     given-names: "Pablo"

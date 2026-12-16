@@ -21,7 +21,7 @@ as a rollout completion policy and as a CP-SAT warm start.
 | Question | Answer (reproducible evidence) |
 |---|---|
 | Is the 39-node evolved record minimal? | No. A 25-node gem (`35622c06e385cb3d`) matches its makespan on all 50 hidden instances; a 10-node jewel captures 71% of its fitness. |
-| Is the evolved priority scale-invariant? | Yes. Proved formally for exact arithmetic and verified on 131/131 internal instances at five scales and 120/120 random rescalings in $[10^{-3}, 10^{3}]$. The historical "113 invalid schedules" were 113 crashes: integer truncation to zero duration created an empty strict GT conflict set. |
+| Is the evolved priority scale-invariant? | Yes, in exact arithmetic: proved formally there, and verified empirically on 131/131 internal instances at five scales and 120/120 random rescalings in $[10^{-3}, 10^{3}]$. Finite-precision limits are explicitly scoped in the paper and below. The historical "113 invalid schedules" were 113 crashes: integer truncation to zero duration created an empty strict GT conflict set. |
 | Does the rule beat classical dispatching rules? | Yes. On 138 SHA-256-verified JSPLIB instances the adimensional rule has a **12.80%** mean gap in Active regime (12.25% at $\delta=0.25$). The best classical configuration (MWKR, Non-Delay) has 17.85%: paired Wilcoxon $p=3.30\times10^{-19}$, Holm $p=6.60\times10^{-19}$, rank-biserial $+0.885$, W/T/L 116/2/20. |
 | Does scaling improve it? | Yes. Rollout/Pilot ($B=1$) cuts the LA+TA gap from 12.80% to **6.68%**; Beam-Rollout $B=8$ reaches **5.48%** ($p=7.67\times10^{-14}$ vs $B=1$). CP-SAT warm starts reduce the 80-Taillard mean gap from 19.47% to **13.55%** at 0.5 s and from 15.87% to **12.54%** at 2.0 s; an MWKR hint is not significant. |
 
@@ -37,7 +37,7 @@ $$
 \pi(o) = -\left[\frac{p_o}{W_j} + \left(0.2498 + \frac{\delta_o}{\bar p_m}\right)\frac{\delta_o}{\bar p}\right].
 $$
 
-Every term is a ratio of times, so multiplying all durations by $\lambda>0$ leaves every priority and GT comparison unchanged. The implementation canonicalises durations as $d'_o=\mathrm{round}(d_o/\bar d, 9)$ before simulating and returns times in original units.
+Every term is a ratio of times, so in exact arithmetic multiplying all durations by $\lambda>0$ leaves every priority and GT comparison unchanged. The implementation canonicalises durations as $d'_o=\mathrm{round}(d_o/\bar d, 9)$ before simulating and returns times in original units. The theorem is stated for exact arithmetic; the finite-precision implementation adds 9-decimal canonicalisation, an additive $10^{-12}$ conflict-threshold tolerance, a guarded division, and integer snapping of returned makespans. It is verified on the internal audits above, but pathological mixed-magnitude inputs, rounding boundaries, or arbitrary rescalings outside that tested domain can break invariance or structural validity.
 
 ## Key results
 
@@ -70,7 +70,7 @@ Best-regime selection uses the same 138 instances and is therefore descriptive/e
 | 10 | 131/131 | 0/131 | 131/131 | 129/131 | 131/131 |
 | 100 | 131/131 | 0/131 | 131/131 | 130/131 | 131/131 |
 
-Float-safe maximum relative makespan error: $3.96\times10^{-10}$; random stress test (120 rescalings in $[10^{-3},10^{3}]$): 120/120 valid and decision-invariant. See [`data/scale_invariance.json`](data/scale_invariance.json) and [`paper/main.tex`](paper/main.tex) for definitions and the formal proof.
+Maximum relative makespan error of the float-safe rules: $3.96\times10^{-10}$; random stress test (120 rescalings in $[10^{-3},10^{3}]$): 120/120 valid and decision-invariant. See [`data/scale_invariance.json`](data/scale_invariance.json) and [`paper/main.tex`](paper/main.tex) for definitions and the formal proof.
 
 ### Rollout search and CP-SAT warm-starting
 
@@ -88,7 +88,7 @@ Float-safe maximum relative makespan error: $3.96\times10^{-10}$; random stress 
 | CP-SAT + adimensional hint, 2.0 s | 80 Taillard | 12.54 | 63/0/17 vs cold, $p=1.19\times10^{-9}$ |
 | CP-SAT + MWKR hint, 2.0 s | 80 Taillard | 15.96 | 34/7/39 vs cold, not significant |
 
-All CP-SAT statuses were `FEASIBLE` (no optimality proof within budget). Formal details, limitations, and the full set of tables are in the paper.
+All CP-SAT runs that returned a solution ended with status `FEASIBLE`; the 10 cold-start runs at 0.5 s that returned no solution ended with `UNKNOWN`. No run proved optimality (`OPTIMAL`) within the budget. Formal details, limitations, and the full set of tables are in the paper.
 
 **Wall-clock caveat.** CP-SAT budgets are wall-clock seconds and the 8-way parallel run is sensitive to host load. The table reports the paper's run on an idle 8-core Apple M2. During the final audit, the full pipeline was rerun under heavy external host contention (load average 28–68): all rollout gaps were identical at every $B$, and the adimensional hint still beat cold CP-SAT (0.5 s: 69/2/9 wins/ties/losses, $p=3.41\times10^{-9}$, RB +0.885; 2 s: 69/0/11, $p=1.13\times10^{-9}$, RB +0.837) and the MWKR hint ($p=4.34\times10^{-12}$ and $1.22\times10^{-12}$). However, cold CP-SAT returned fewer 0.5 s solutions (59/80 vs 70/80), absolute gaps were 1–4 pp higher, MWKR at 0.5 s became nominally significant ($p=0.0055$, RB +0.434) while remaining far weaker, and wall-clock timings increased roughly threefold. The rerun log and outputs are archived in [`data/rerun_under_load/`](data/rerun_under_load/). Exact wall-clock-budgeted CP-SAT values and timings should therefore be read as run- and load-dependent, while the qualitative ordering is robust.
 
@@ -122,7 +122,7 @@ Individual stages can also be run directly, e.g. `python scripts/phase1_fair.py`
 python -m pytest -q
 ```
 
-The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp` package (configuration in [`pyproject.toml`](pyproject.toml); see [`CITATION.cff`](CITATION.cff) for version 1.0.1). Tests cover instance parsing and SHA-256 verification, all priority rules, all GT regimes, all schedule-verification failure modes, paired statistics and Holm correction, scale-invariance diagnostics, rollout replay and error guards, and CP-SAT model/solve branches.
+The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp` package (configuration in [`pyproject.toml`](pyproject.toml); see [`CITATION.cff`](CITATION.cff) for version 1.0.2). Tests cover instance parsing and SHA-256 verification, all priority rules, all GT regimes, all schedule-verification failure modes, paired statistics and Holm correction, scale-invariance diagnostics, rollout replay and error guards, and CP-SAT model/solve branches.
 
 ## Repository layout
 
@@ -184,7 +184,7 @@ Authored by **Pablo Agudo Moreno** (Independent Researcher). Metadata is provide
   author  = {Agudo Moreno, Pablo},
   title   = {Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting},
   year    = {2026},
-  version = {1.0.1},
+  version = {1.0.2},
   url     = {https://github.com/pabloagudo01/evolved-scale-invariant-jssp},
   license = {MIT}
 }

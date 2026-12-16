@@ -1221,9 +1221,9 @@ def audit_documents(pop_ctx: dict, fair_ctx: dict, rollout_ctx: dict, cpsat_ctx:
     citation = (repo_root / "CITATION.cff").read_text(encoding="utf-8")
     pyproject = (repo_root / "pyproject.toml").read_text(encoding="utf-8")
     init_py = (repo_root / "src" / "jssp" / "__init__.py").read_text(encoding="utf-8")
-    check("version: 1.0.1" in citation and 'version = "1.0.1"' in pyproject
-          and '__version__ = "1.0.1"' in init_py and "1.0.0" not in citation,
-          "version: CITATION.cff, pyproject.toml, and __init__.py all report 1.0.1")
+    check("version: 1.0.2" in citation and 'version = "1.0.2"' in pyproject
+          and '__version__ = "1.0.2"' in init_py and "1.0.0" not in citation,
+          "version: CITATION.cff, pyproject.toml, and __init__.py all report 1.0.2")
 
 
 def audit_figures() -> None:
