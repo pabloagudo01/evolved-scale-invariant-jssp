@@ -108,7 +108,7 @@ python -m pip install -e .
 python scripts/reproduce.py
 ```
 
-This verifies the 138 SHA-256 benchmark digests, reruns the four validation phases (fair regime benchmark, scale-invariance audit, rollout/beam-rollout, CP-SAT warm-start), regenerates the paper figures, and runs the test suite. For a fast sanity check (checksums + tests only, a few seconds):
+This verifies the 138 SHA-256 benchmark digests, reruns the four validation phases (fair regime benchmark, scale-invariance audit, rollout/beam-rollout, CP-SAT warm-start), regenerates the paper figures, runs the numerical audit (`scripts/audit_numbers.py`), and runs the test suite. For a fast sanity check (checksums + numerical audit + tests only, a few seconds):
 
 ```bash
 python scripts/reproduce.py --quick
@@ -122,7 +122,7 @@ Individual stages can also be run directly, e.g. `python scripts/phase1_fair.py`
 python -m pytest -q
 ```
 
-The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp` package (configuration in [`pyproject.toml`](pyproject.toml)). Tests cover instance parsing and SHA-256 verification, all priority rules, all GT regimes, all schedule-verification failure modes, paired statistics and Holm correction, scale-invariance diagnostics, rollout replay and error guards, and CP-SAT model/solve branches.
+The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp` package (configuration in [`pyproject.toml`](pyproject.toml); see [`CITATION.cff`](CITATION.cff) for version 1.0.1). Tests cover instance parsing and SHA-256 verification, all priority rules, all GT regimes, all schedule-verification failure modes, paired statistics and Holm correction, scale-invariance diagnostics, rollout replay and error guards, and CP-SAT model/solve branches.
 
 ## Repository layout
 
@@ -143,6 +143,7 @@ The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp
 │   └── stats.py             # paired Wilcoxon + Holm-Bonferroni
 ├── scripts/
 │   ├── reproduce.py         # single entry point for the full pipeline
+│   ├── audit_numbers.py     # numerical/formula audit of paper, README, and data
 │   ├── phase1_fair.py       # 138 x 10 x 5 fair regime benchmark
 │   ├── phase1_invariance.py # corrected invariance audit + legacy diagnosis
 │   ├── phase1_rollout.py    # 120 LA+TA x B in {1,2,4,8}
@@ -153,6 +154,10 @@ The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp
 │   ├── internal/            # 131 internal train/dev/hidden instances
 │   ├── benchmarks_meta.json # per-instance family, BKS, LB, digest
 │   ├── checksums_sha256.txt
+│   ├── evaluacion_poblacion_oculta.json   # 2,983-program hidden-suite audit
+│   ├── pareto_frontera.csv                # quality-complexity Pareto frontier
+│   ├── especialistas_regimen.json         # failure analysis and motif mining
+│   ├── micro_evolucion_resultado.json     # horizon-free micro-evolution result
 │   ├── phase1_fair_benchmark.{csv,json,md}
 │   ├── scale_invariance.json
 │   ├── phase1_rollout.{csv,json,md}
@@ -167,12 +172,23 @@ The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp
 ## Data and provenance
 
 - **Benchmarks:** 138 instances from JSPLIB (FT 3, LA 40, TA 80, ORB 10, ABZ 5), sourced from the JSPLIB collection of T. Weise (https://github.com/thomasWeise/jsspInstancesAndResults) and the JSPLIB instance mirror. All 138 files are checked against `data/benchmarks_meta.json`; 115 have proven optima and 23 use a best-known solution as reference. The manifest `data/checksums_sha256.txt` has SHA-256 `2fa45f00375b48ec4ad9988b876260ae02dbb6028ad37d3a9e5bf4ff2642e519`.
-- **Internal instances:** the original 53 train / 28 development / 50 hidden instances used for the population audit and legacy diagnosis are included under `data/internal/`.
+- **Internal instances:** the original 53 train / 28 development / 50 hidden instances used for the population audit and legacy diagnosis are included under `data/internal/`. The population-audit source files (`evaluacion_poblacion_oculta.json`, `pareto_frontera.csv`, `especialistas_regimen.json`) and the horizon-free micro-evolution output (`micro_evolucion_resultado.json`) are included under `data/` so every number in Section 3 of the paper can be checked.
 - **Legacy code:** `legacy/algoritmo_ganador_original.py` is kept verbatim solely to reproduce and diagnose the historical integer-truncation failure; it is not used by the new methods.
 
 ## Citation
 
-Metadata is provided in [`CITATION.cff`](CITATION.cff). Author name and email are placeholders (`[AUTHOR_NAME]`, `[AUTHOR_EMAIL]`) in this release and must be replaced with the confirmed author identity before journal or arXiv submission.
+Authored by **Pablo Agudo Moreno** (Independent Researcher). Metadata is provided in [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@software{agudomoreno2026jssp,
+  author  = {Agudo Moreno, Pablo},
+  title   = {Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting},
+  year    = {2026},
+  version = {1.0.1},
+  url     = {https://github.com/pabloagudo01/evolved-scale-invariant-jssp},
+  license = {MIT}
+}
+```
 
 ## License
 

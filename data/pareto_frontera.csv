@@ -1,0 +1,61 @@
+hash,nodos,profundidad,fitness,mejora_media_pct_train,mejora_agregada_pct_train,tiempo_medio_ms_train,generacion,isla,origen,en_pareto_2d,en_pareto_3d,expresion_legible
+0a5cf06b7147e950,1,1,0.801381,-0.0285,1.6313,2.0678,0,0,semilla:MOPNR,True,True,ops
+2cc92e99b7b8bb47,1,1,-6.598269,-7.7270,-5.4695,2.0316,0,1,aleatorio,False,True,jwait
+dfce7203d3f06ed4,1,1,-22.861960,-21.5230,-24.2009,1.9059,0,0,semilla:LPT,False,True,p
+eab234bc13d84750,1,1,-24.259710,-20.9888,-27.5306,1.8341,0,0,aleatorio,False,True,jtotal
+543eec9b5ad952c7,1,1,-29.811452,-31.0951,-28.5278,1.7432,0,0,aleatorio,False,True,0.75
+a6209b6abcfb0219,1,1,-43.915558,-41.2647,-46.5665,1.7338,0,2,aleatorio,False,True,idx
+db6d94186354cb30,2,2,0.000000,0.0000,0.0000,2.0488,5,1,descendencia,False,True,sq(work)
+766f790dfeab3db3,2,2,-6.598269,-7.7270,-5.4695,1.9838,10,1,descendencia,False,True,sq(jwait)
+3be2165176832665,2,2,-24.259710,-20.9888,-27.5306,1.8309,18,1,descendencia,False,True,sq(jtotal)
+71ee5db5a9bce455,2,2,-43.915558,-41.2647,-46.5665,1.5953,40,2,descendencia,False,True,abs(idx)
+8b0cabcd1ef42e91,3,2,1.577991,0.9057,2.2503,2.0980,7,0,descendencia,True,True,"sub(frac, idx)"
+2829d755e4cbb350,3,2,0.801381,-0.0285,1.6313,1.9694,43,2,descendencia,False,True,"add(ops, 0.5625)"
+21eadb7bd0705e94,3,2,0.017922,0.3522,-0.3164,1.9580,83,0,descendencia,False,True,"add(idx, work)"
+656a1524ab4e167b,3,2,-6.598269,-7.7270,-5.4695,1.9282,43,0,descendencia,False,True,"min(0.938, jwait)"
+aa853521c7d35e5f,3,2,-12.268527,-12.3963,-12.1407,1.7737,34,1,descendencia,False,True,"sub(0.588, est)"
+bdd2debf5ef2d347,3,2,-29.811452,-31.0951,-28.5278,1.7277,15,2,descendencia,False,True,"add(-0.9621, mready)"
+e2ae5da89651e667,3,3,-40.839817,-41.0033,-40.6763,1.6443,80,1,descendencia,False,True,neg(tanh(frac))
+dae043327b76d65d,4,3,1.055611,0.5182,1.5930,2.0851,13,0,descendencia,False,True,"sub(frac, sq(idx))"
+3ba4c337ccf91863,4,3,-6.598269,-7.7270,-5.4695,1.9263,63,0,descendencia,False,True,"abs(min(1.398, jwait))"
+9cd29182d4c63bb9,5,3,2.520574,2.6977,2.3434,1.9746,27,0,descendencia,True,True,"add(jwait, sub(frac, est))"
+c4e25acacb0e97bb,5,3,0.061518,-0.0268,0.1498,1.9220,68,1,descendencia,False,True,"add(-0.25, sub(1.332, jready))"
+de60f86cf679d113,5,3,-6.232383,-6.1792,-6.2856,1.9099,72,1,descendencia,False,True,"add(midle, sub(-0.5, jready))"
+eb38b3431bc33332,5,3,-11.704236,-10.4908,-12.9177,1.8827,11,3,descendencia,False,True,"sub(max(0.5, jwait), est)"
+9374cffb643f05a9,5,3,-12.268527,-12.3963,-12.1407,1.7661,34,1,descendencia,False,True,"sub(0.326, mul(0.964, est))"
+626f9671c8346ecc,5,4,-36.479355,-37.8471,-35.1116,1.6960,79,3,descendencia,False,True,"neg(tanh(max(frac, 0.698)))"
+755cbdc58bcae06f,6,3,3.966041,4.0501,3.8820,2.0103,38,1,descendencia,True,True,"sub(sqrtabs(frac), mul(1.645, est))"
+07d64454f706e082,7,4,4.578068,3.9802,5.1760,2.0460,34,2,descendencia,True,True,"add(min(1, div(midle, -0.25)), ops)"
+98fc3a3a10fffacb,7,3,4.312116,3.2441,5.3802,2.0219,61,2,descendencia,False,True,"add(div(-0.848, work), sub(-0.25, jready))"
+986084d291b621c2,7,3,-9.271173,-10.8935,-7.6488,1.8783,39,3,descendencia,False,True,"sub(mul(jwait, jtotal), sub(ops, jready))"
+a8f981f83acd8b27,7,3,-12.268527,-12.3963,-12.1407,1.7641,41,1,descendencia,False,True,"sub(mul(0.964, est), mul(1.645, est))"
+6a5fae7e58b3856c,7,4,-22.440113,-18.4861,-26.3941,1.7412,45,3,descendencia,False,True,"add(jtotal, sub(div(midle, -0.663), jready))"
+4b6586f8f9077c2c,7,4,-25.703526,-22.8262,-28.5808,1.7335,34,2,descendencia,False,True,"add(idx, sub(div(midle, -0.25), jready))"
+614689bdd5f7f5a8,7,4,-29.811452,-31.0951,-28.5278,1.6965,42,2,descendencia,False,True,"add(add(ops, min(idx, 1.5)), 0.5625)"
+24c9dd29875d6af3,8,5,4.755871,4.0679,5.4439,2.0695,43,2,descendencia,True,True,"add(tanh(min(1, div(midle, -0.25))), ops)"
+f59dfaab018b69b5,8,4,-34.299490,-33.8001,-34.7989,1.6606,35,1,descendencia,False,True,"sub(mul(abs(idx), est), mul(1.645, est))"
+c5e74f0e20bfd38a,9,4,5.566078,4.4099,6.7223,2.0314,42,3,descendencia,True,True,"add(div(-0.848, work), sub(div(midle, -0.2449), jready))"
+7ba73f791f3c40c2,9,5,4.612614,3.6490,5.5762,2.0305,26,2,descendencia,False,True,"add(add(ops, min(div(midle, -0.25), work)), ops)"
+cf1c032f6fb276d1,9,5,4.553829,4.6977,4.4099,2.0117,44,1,descendencia,False,True,"sub(sub(frac, sq(tanh(frac))), mul(1.53, est))"
+aaf5608b986ca78d,9,5,4.265997,4.1997,4.3323,2.0070,43,1,descendencia,False,True,"sub(tanh(abs(sub(frac, midle))), mul(1.53, est))"
+56c73507d6858f10,9,4,3.927871,3.4057,4.4500,1.9979,85,3,descendencia,False,True,"add(sub(-0.1, idx), sub(div(midle, -0.25), jready))"
+1b88f02e3b02e51a,9,5,-35.673446,-35.3327,-36.0142,1.6577,40,1,descendencia,False,True,"sub(sqrtabs(neg(sub(frac, 0.964))), mul(1.645, est))"
+393622bdf2582b33,10,4,7.378496,6.9630,7.7940,2.6647,88,3,descendencia,True,True,"add(div(neg(p), work), sub(div(midle, -0.25), -0.848))"
+f37fec3a31efa8ac,10,4,-37.580907,-37.2934,-37.8684,1.6386,65,0,descendencia,False,True,"sub(sub(-0.5, tanh(ops)), mul(1.247, mul(0.964, est)))"
+f3613a4598b2527c,12,6,9.205378,8.3278,10.0829,5.9328,115,3,descendencia,True,True,"add(min(div(div(neg(p), work), work), work), div(midle, -0.25))"
+943e4a671effaf1c,12,5,7.732635,7.1979,8.2674,2.2832,86,2,descendencia,False,True,"add(min(div(neg(p), work), div(midle, -0.25)), div(midle, -0.25))"
+b7a1ef4af34c019c,12,5,5.981853,5.4745,6.4892,2.0783,74,2,descendencia,False,True,"add(min(div(neg(p), work), div(midle, -0.25)), sub(0.866, jready))"
+eba6ff4bc65340b4,13,6,6.971349,6.6172,7.3255,2.0774,87,1,descendencia,False,True,"add(min(div(neg(abs(p)), work), div(midle, -0.11)), sub(0.866, jready))"
+4568bf4e8da8f9db,13,6,4.454260,4.5427,4.3658,2.0106,42,0,descendencia,False,True,"sub(add(sqrtabs(neg(sub(frac, -1.487))), 0.964), mul(1.247, mul(0.964, est)))"
+97ae9afade31a461,14,6,8.985876,8.0931,9.8786,2.4912,159,3,descendencia,False,True,"add(add(min(div(neg(p), work), -0.036), div(midle, -0.246)), div(midle, -0.246))"
+1a2d0de8082aa5d4,16,6,9.597480,8.1887,11.0063,2.5556,156,3,descendencia,True,True,"add(add(div(neg(p), work), div(midle, min(-0.27, div(midle, -0.25)))), div(midle, -0.246))"
+3f12d2422e7b27ac,17,9,-26.302162,-23.9910,-28.6133,1.7060,27,1,descendencia,False,True,"sub(sqrtabs(neg(sub(frac, add(sqrtabs(neg(sub(frac, midle))), mul(0.964, mready))))), mul(1.645, est))"
+a21b80f9c2eb4ea8,18,6,8.090517,6.8487,9.3323,2.1877,86,3,descendencia,False,True,"add(min(div(neg(p), work), div(midle, min(-0.25, div(midle, -0.25)))), sub(div(midle, -0.25), jready))"
+375ec7ee8263f719,18,8,4.651169,3.7074,5.5949,1.9898,30,0,descendencia,False,True,"add(jwait, sub(frac, mul(add(midle, mul(midle, add(3.034, sub(frac, idx)))), add(0.948, sq(ops)))))"
+da3ac037edcdb606,20,7,9.826648,8.6046,11.0487,4.7303,133,2,descendencia,True,True,"add(min(add(div(neg(p), work), div(midle, min(-0.176, div(mready, work)))), mready), sub(div(midle, -0.25), -0.848))"
+415cae8bbd71a0d7,20,6,7.585875,7.1633,8.0085,2.1854,83,3,descendencia,False,True,"add(min(div(neg(p), work), div(midle, min(div(-0.848, ops), div(midle, -0.25)))), sub(div(midle, -0.25), -0.848))"
+4cfb04e63642c4df,21,7,9.675808,8.5564,10.7952,2.5390,157,1,descendencia,False,True,"add(add(add(div(min(neg(p), mready), work), div(midle, -0.25)), sub(div(midle, -0.25), neg(div(midle, -0.25)))), midle)"
+213d284d3613a37f,22,6,10.176746,8.4431,11.9104,2.5879,154,2,descendencia,True,True,"add(min(div(min(neg(p), mready), work), frac), add(min(mul(-1.237, div(midle, 0.138)), 0.6031), sub(div(midle, -0.25), midle)))"
+cdd922f3fbb4aad3,23,7,9.788567,8.3357,11.2414,2.5349,156,1,descendencia,False,True,"add(add(add(div(min(neg(p), mready), work), div(midle, -0.25)), sub(div(midle, -0.25), neg(div(midle, -0.25)))), div(midle, work))"
+35622c06e385cb3d,25,7,10.334538,8.9141,11.7549,2.9696,144,1,descendencia,True,True,"add(add(add(div(min(neg(p), mready), work), div(midle, -0.25)), sub(div(midle, -0.25), neg(div(midle, -0.25)))), div(midle, div(midle, -0.246)))"
+b54f9a00928527d5,31,7,10.334538,8.9141,11.7549,2.6912,154,1,descendencia,False,True,"add(add(add(div(min(neg(p), mready), work), div(midle, -0.25)), sub(div(midle, -0.25), neg(div(midle, -0.25)))), div(midle, min(div(div(frac, ops), work), div(midle, -0.25))))"

@@ -2,11 +2,13 @@ cff-version: 1.2.0
 message: "If you use this software or data, please cite it as below."
 type: software
 title: "Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting"
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-16"
 authors:
-  - name: "[AUTHOR_NAME]"
-    email: "[AUTHOR_EMAIL]"
+  - family-names: "Agudo Moreno"
+    given-names: "Pablo"
+    email: "paabloagudo01@gmail.com"
+    affiliation: "Independent Researcher"
 repository-code: "https://github.com/pabloagudo01/evolved-scale-invariant-jssp"
 url: "https://github.com/pabloagudo01/evolved-scale-invariant-jssp"
 license: MIT
@@ -25,5 +27,7 @@ preferred-citation:
   title: "Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting"
   year: 2026
   authors:
-    - name: "[AUTHOR_NAME]"
-      email: "[AUTHOR_EMAIL]"
+    - family-names: "Agudo Moreno"
+      given-names: "Pablo"
+      email: "paabloagudo01@gmail.com"
+      affiliation: "Independent Researcher"

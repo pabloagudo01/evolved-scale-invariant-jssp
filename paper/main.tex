@@ -9,8 +9,15 @@
 \usepackage{amsthm}
 \usepackage{array}
 \usepackage{caption}
-\usepackage[hidelinks]{hyperref}
+\usepackage[unicode]{hyperref}
 \usepackage{url}
+\hypersetup{
+  hidelinks,
+  pdftitle={Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting},
+  pdfauthor={Pablo Agudo Moreno},
+  pdfsubject={Job shop scheduling; genetic programming; dispatching rule; scale invariance; Giffler-Thompson; rollout search; CP-SAT warm start},
+  pdfkeywords={job shop scheduling, genetic programming, dispatching rule, scale invariance, Giffler-Thompson, benchmark, rollout search, beam search, CP-SAT, warm start}
+}
 \graphicspath{{figures/}}
 
 \newtheorem{theorem}{Theorem}
@@ -22,20 +29,42 @@
 \newcommand{\idm}{\mathrm{idle\_machine}}
 
 \title{Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem: Population Audit, Fair Regime Benchmark, Rollout Search, and CP-SAT Warm-Starting}
-\author{[AUTHOR\_NAME]\\ \texttt{[AUTHOR\_EMAIL]}}
+\author{Pablo Agudo Moreno\\[2pt] \small Independent Researcher\\ \texttt{paabloagudo01@gmail.com}}
 \date{December 16, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We audit and elevate to publication standard a priority rule for the job shop scheduling problem (JSSP) that was previously obtained by genetic programming. Re-evaluating all 2,983 unique evolved programs on 50 hidden instances (zero execution errors) reveals a 25-node gem that matches the 39-node record (\#21) on every hidden instance, and reduces the rule to a compact three-term expression. We prove that the rule's priority function is scale-invariant in exact arithmetic, identify the integer truncation and strict conflict-set test that caused the previously reported failures at small scale factors (113 of 131 runs crashed at $\lambda=0.01$; no produced schedule was valid for the true scaled instance), and separate structural validity from decision invariance in a corrected evaluator. A float-safe, horizon-free rule with canonicalised durations is structurally valid and decision-invariant on 131/131 internal instances for $\lambda\in\{0.01,0.1,1,10,100\}$ and on 120/120 random rescalings in $[10^{-3},10^{3}]$. On 138 SHA-256-verified JSPLIB instances, we compare nine classical dispatching rules fairly across Active, Non-Delay, and three $\delta$-Active regimes. The best classical configuration (MWKR, Non-Delay, mean gap 17.85\%) is significantly worse than the adimensional rule (12.80\% in Active; paired Wilcoxon $p=3.30\times10^{-19}$, Holm $p=6.60\times10^{-19}$, rank-biserial $+0.885$, 116/2/20 wins/ties/losses). On 120 LA+TA instances, Rollout/Pilot Search with the adimensional rule as completion policy reaches a 6.68\% mean gap ($B=1$), and Beam-Rollout lowers it to 5.48\% at $B=8$ ($p=7.67\times10^{-14}$); $B=1$ already beats a strong local priority beam at $B=64$ in 112/7/1 cases. Finally, on all 80 Taillard instances with budgets of 0.5\,s and 2.0\,s, a CP-SAT warm start from the adimensional schedule beats cold CP-SAT in 69/0/11 and 63/0/17 instances ($p=1.36\times10^{-10}$ and $1.19\times10^{-9}$), whereas a warm start from the best classical Non-Delay rule (MWKR) is not significant at 2\,s and is consistently far weaker. Code and data are released for full reproduction.
+{\hyphenpenalty=10000 \exhyphenpenalty=10000 \raggedright
+We audit a priority rule for the job shop scheduling problem (JSSP) previously obtained by
+genetic programming. Re-evaluating all 2,983 evolved programs on 50 hidden instances (zero
+execution errors) reveals a 25-node gem that matches the 39-node record (\#21) on every hidden
+instance and reduces the rule to a compact three-term expression. We prove the rule is
+scale-invariant in exact arithmetic, show that previously reported failures at small scale
+factors (113/131 runs crashed at lambda=0.01; no produced schedule was valid for the true
+scaled instance) came from integer truncation and an empty strict conf{}lict set, and separate
+structural validity from decision invariance in a corrected evaluator. A f{}loat-safe,
+horizon-free rule with canonicalised durations is structurally valid and decision-invariant on
+131/131 internal instances at lambda in \{0.01,0.1,1,10,100\} and on 120/120 random rescalings
+in [1e-3,1e3]. On 138 SHA-256-verif{}ied JSPLIB instances, nine classical dispatching rules are
+compared fairly across Active, Non-Delay, and three delta-Active regimes. The best classical
+conf{}iguration (MWKR, Non-Delay, mean gap 17.85\%) is signif{}icantly worse than the
+adimensional rule (12.80\% in Active; paired Wilcoxon p=3.30e-19, Holm p=6.60e-19,
+rank-biserial +0.885, 116/2/20 wins/ties/losses). On 120 LA+TA instances, Rollout/Pilot Search
+using the adimensional rule as completion policy reaches a 6.68\% mean gap (B=1), and
+Beam-Rollout lowers it to 5.48\% at B=8 (p=7.67e-14); B=1 already beats a strong local priority
+beam at B=64 in 112/7/1 cases. On all 80 Taillard instances with 0.5 s and 2.0 s budgets, a
+CP-SAT warm start from the adimensional schedule beats cold CP-SAT in 69/0/11 and 63/0/17
+instances (p=1.36e-10 and 1.19e-9), whereas a warm start from the best classical Non-Delay rule
+(MWKR) is not signif{}icant at 2 s and is consistently far weaker. Code and data enable full
+reproduction.\par}
 \end{abstract}
 
 \noindent\textbf{Keywords:} job shop scheduling; genetic programming; dispatching rule; scale invariance; Giffler--Thompson; benchmark; rollout search; beam search; CP-SAT; warm start.
 
 \section{Introduction}
-The job shop scheduling problem (JSSP) is one of the canonical combinatorial optimisation problems~\cite{garey1976complexity}. Jobs consist of ordered operations that must be processed on prescribed machines; each machine handles one operation at a time, and the objective is to minimise the makespan $\Cmax$. Its NP-hardness and industrial relevance have motivated dispatching rules~\cite{panwalkar1977survey,blackstone1982state}, constructive schedule generators~\cite{giffler1960algorithms}, local and metaheuristic search~\cite{nowicki1996fast,vanlaarhoven1992job}, and exact or hybrid solvers~\cite{adams1988shifting,applegate1991computational,perron2024ortools}.
+The job shop scheduling problem (JSSP) is one of the canonical combinatorial optimisation problems~\cite{garey1976complexity}. Jobs consist of ordered operations that must be processed on prescribed machines; each machine handles one operation at a time, and the objective is to minimise the makespan $\Cmax$. Its NP-hardness and industrial relevance have motivated dispatching rules~\cite{panwalkar1977survey,blackstone1982state}, constructive schedule generators~\cite{giffler1960algorithms}, local and metaheuristic search~\cite{nowicki1996fast,vanlaarhoven1992job}, and exact or hybrid solvers~\cite{adams1988shifting,applegate1991computational,perron2026ortools}.
 
 A previous evolutionary project used genetic programming~\cite{koza1992genetic} to evolve a priority rule for the Giffler--Thompson (GT) schedule generator~\cite{giffler1960algorithms}. That prototype had four weaknesses: (i) the structure of the evolved population and the minimality of its 39-node record (\#21) were unknown; (ii) the rule appeared to fail under rescaling of processing times; (iii) evaluation was restricted to internal instances; and (iv) quality had not been scaled with rollout, beam, or constraint-programming search. Automated heuristic design for scheduling is an active field~\cite{branke2016automated,nguyen2017genetic,zhang2024survey}, but claims of superiority are only credible when the rule, generator, regime, and statistics are compared on equal footing.
 
@@ -58,12 +87,12 @@ An instance has $n=|J|$ jobs and $m=|M|$ machines; each job $j$ is a sequence of
 reported as a percentage (lower is better). The benchmark contains 138 instances from the FT (3), LA (40), TA (80), ORB (10), and ABZ (5) families~\cite{fisher1963probabilistic,lawrence1984resource,taillard1993benchmarks}; 115 have a proven optimum and 23 use a best known solution as upper-bound reference. Every instance file was verified against its SHA-256 digest before use (138/138 checks passed). All schedules reported in this paper were independently reconstructed and checked for machine overlap, precedence, operation count, durations, and makespan.
 
 \subsubsection*{Giffler--Thompson regimes.}
-All dispatch rules share one deterministic GT implementation. At each step, for every job with an unscheduled next operation we compute its earliest start time $\EST_o=\max(r_j,r_{m(o)})$, where $r_j$ and $r_m$ are the ready times of the job and machine, and its earliest completion time $\mathrm{ECT}_o=\EST_o+p_o$. Let $o^\star$ be an operation with minimum $\mathrm{ECT}$ on its machine $m^\star$, let $\mathrm{ECT}^\star$ be that completion time, and let $\mathrm{EST}_{\min}$ be the minimum earliest start among candidate operations on $m^\star$ that could finish no later than $\mathrm{ECT}^\star$ (plus $o^\star$ itself). With parameter $\delta_{\mathrm{reg}}\in[0,1]$, the candidate conflict set is
+All dispatch rules share one deterministic GT implementation. At each step, for every job with an unscheduled next operation we compute its earliest start time $\EST_o=\max(r_j,r_{m(o)})$, where $r_j$ and $r_m$ are the ready times of the job and machine, and its earliest completion time $\mathrm{ECT}_o=\EST_o+p_o$. Let $o^\star$ be an available next operation with minimum $\mathrm{ECT}$ over all jobs, let $m^\star$ be its machine, and let $\mathrm{ECT}^\star$ be that completion time. We define the base candidate set $B=\{o \text{ on } m^\star : \EST_o < \mathrm{ECT}^\star\}\cup\{o^\star\}$ (the strict conflict set plus the star operation) and $\mathrm{EST}_{\min}=\min_{o\in B}\EST_o$. With parameter $\delta_{\mathrm{reg}}\in[0,1]$, the candidate conflict set is
 \begin{equation}
-\mathcal{C}_\delta = \{o \text{ on } m^\star : \EST_o \le \mathrm{EST}_{\min} + \delta_{\mathrm{reg}}(\mathrm{ECT}^\star-\mathrm{EST}_{\min})\}.
+\mathcal{C}_\delta = \{o \in B : \EST_o \le \mathrm{EST}_{\min} + \delta_{\mathrm{reg}}(\mathrm{ECT}^\star-\mathrm{EST}_{\min})\}.
 \label{eq:delta}
 \end{equation}
-We set $\delta_{\mathrm{reg}}=1$ for \emph{Active}, $\delta_{\mathrm{reg}}=0$ for \emph{Non-Delay}, and $\delta_{\mathrm{reg}}\in\{0.25,0.50,0.75\}$ for $\delta$-Active schedules, following the parametrised decoding of Bierwirth and Mattfeld~\cite{bierwirth1999production}. The rule picks the operation $o\in\mathcal{C}_\delta$ with maximum priority; ties are broken deterministically by job index via the key $(\text{priority},-j)$. Scheduled operations are appended at their earliest feasible start, and the procedure repeats until all $nm$ operations are placed.
+In the implementation the final comparison carries an additive tolerance of $10^{-12}$ in normalised units. We set $\delta_{\mathrm{reg}}=1$ for \emph{Active}, $\delta_{\mathrm{reg}}=0$ for \emph{Non-Delay}, and $\delta_{\mathrm{reg}}\in\{0.25,0.50,0.75\}$ for $\delta$-Active schedules, following the parametrised decoding of Bierwirth and Mattfeld~\cite{bierwirth1999production}. The rule picks the operation $o\in\mathcal{C}_\delta$ with maximum priority; ties are broken deterministically by job index via the key $(\text{priority},-j)$. Scheduled operations are appended at their earliest feasible start, and the procedure repeats until all $nm$ operations are placed.
 
 \subsubsection*{Priority rules.}
 Table~\ref{tab:rules} lists the nine classical dispatching rules (with standard scheduling nomenclature~\cite{panwalkar1977survey,blackstone1982state}) and the two evolved rules. Classical priorities are computed from the common state; for a fair comparison, every method uses the same generator, conflict set, and tie-break. In particular, MOR and LOR use remaining operation counts, WINQ uses the remaining workload of the machine of the next operation, FIFO uses job ready time, and ATC uses a common due date equal to the trivial lower bound $LB_0=\max(\max_j C_j, \sum p/m)$ with $k=2$ and slack $\max(0,LB_0-\EST_o-p_o)/\bar{p}$.
@@ -93,7 +122,7 @@ Adimensional & $-\Big(\dfrac{p}{W_j} + \big(0.2498+\idm\big)\,\idg\Big)$ \\
 \end{table}
 
 \subsubsection*{Software and hardware.}
-Experiments ran on an Apple M2 machine with 8 CPU cores and 8\,GB RAM under macOS, using Python 3.11.7, NumPy 2.4.4, SciPy 1.17.1, Pandas 2.3.3, Matplotlib 3.10.8, and OR-Tools/CP-SAT 9.15.6755~\cite{perron2024ortools}. The rollout core is C++17 compiled with \texttt{-O2 -std=c++17 -ffp-contract=off}. Rule evaluation is deterministic; paired tests are two-sided Wilcoxon signed-rank tests~\cite{wilcoxon1945individual}, with Holm--Bonferroni correction~\cite{holm1979simple} where multiple rules are compared. We report the rank-biserial correlation as an effect size and clearly state its sign convention in each table.
+Experiments ran on an Apple M2 machine with 8 CPU cores and 8\,GB RAM under macOS, using Python 3.11.7, NumPy 2.4.4, SciPy 1.17.1, Pandas 2.3.3, Matplotlib 3.10.8, and OR-Tools/CP-SAT 9.15.6755~\cite{perron2026ortools}. The rollout core is C++17 compiled with \texttt{-O2 -std=c++17 -ffp-contract=off}. Rule evaluation is deterministic; paired tests are two-sided Wilcoxon signed-rank tests~\cite{wilcoxon1945individual}, with Holm--Bonferroni correction~\cite{holm1979simple} where multiple rules are compared. We report the rank-biserial correlation as an effect size and clearly state its sign convention in each table.
 
 \section{Population audit and regularisation of the evolved rule}
 \subsection{Pareto frontier and equivalent gems}
@@ -122,7 +151,7 @@ where $W_j(o)$ is the remaining work of job $j$ before $o$ is scheduled, $\delta
 \end{theorem}
 
 \begin{proof}
-We proceed by induction over the $nm$ scheduling steps. Initially all job and machine ready times are zero, hence for every candidate operation $\EST_o(\lambda I)=\lambda\EST_o(I)$ and $\mathrm{ECT}_o(\lambda I)=\lambda\mathrm{ECT}_o(I)$. Assume at the start of a step that $r_j(\lambda I)=\lambda r_j(I)$ for every job and $r_m(\lambda I)=\lambda r_m(I)$ for every machine, and that the set of already scheduled operations is the same as in $I$. Then $\EST_o$, $\mathrm{ECT}_o$, $\EST_{\min}$, $\mathrm{ECT}^\star$, and the threshold in~\eqref{eq:delta} all scale by $\lambda$. Because $\lambda>0$, the inequality $\EST_o\le T$ is equivalent to $\lambda\EST_o\le\lambda T$, so the conflict set is identical for $I$ and $\lambda I$ (including the fallback singleton if a strict set is empty, since its defining comparisons are also homogeneous). For each conflict candidate, $p_o\mapsto\lambda p_o$, $W_j(o)\mapsto\lambda W_j(o)$, $\delta_o\mapsto\lambda\delta_o$, $\bar p\mapsto\lambda\bar p$, and $\bar p_{m(o)}\mapsto\lambda\bar p_{m(o)}$; every ratio in $\pi(o)$ is therefore unchanged, and the deterministic tie-break selects the same operation $o_t$. That operation is appended with completion time $\lambda(S_{o_t}+p_{o_t})$, preserving the ready-time scaling invariant for the next step. By induction the entire schedule is the same up to the common factor $\lambda$, which proves $\Cmax(\lambda I)=\lambda\Cmax(I)$ and equality of all normalised start times and decisions.
+We proceed by induction over the $nm$ scheduling steps. Initially all job and machine ready times are zero, hence for every candidate operation $\EST_o(\lambda I)=\lambda\EST_o(I)$ and $\mathrm{ECT}_o(\lambda I)=\lambda\mathrm{ECT}_o(I)$. Assume at the start of a step that $r_j(\lambda I)=\lambda r_j(I)$ for every job and $r_m(\lambda I)=\lambda r_m(I)$ for every machine, and that the set of already scheduled operations is the same as in $I$. Then $\EST_o$, $\mathrm{ECT}_o$, and $\mathrm{ECT}^\star$ scale by $\lambda$. The set $B$ is defined by the homogeneous strict comparison $\EST_o < \mathrm{ECT}^\star$ together with the explicit star operation, so $B(\lambda I)=B(I)$; with positive durations $\EST^\star<\mathrm{ECT}^\star$, hence $B$ is nonempty. Consequently $\EST_{\min}$ and the threshold in~\eqref{eq:delta} scale by $\lambda$. Because $\lambda>0$, the inequality $\EST_o\le T$ is equivalent to $\lambda\EST_o\le\lambda T$, so the conflict set $\mathcal{C}_\delta$ is identical for $I$ and $\lambda I$. For each conflict candidate, $p_o\mapsto\lambda p_o$, $W_j(o)\mapsto\lambda W_j(o)$, $\delta_o\mapsto\lambda\delta_o$, $\bar p\mapsto\lambda\bar p$, and $\bar p_{m(o)}\mapsto\lambda\bar p_{m(o)}$; every ratio in $\pi(o)$ is therefore unchanged, and the deterministic tie-break selects the same operation $o_t$. That operation is appended with completion time $\lambda(S_{o_t}+p_{o_t})$, preserving the ready-time scaling invariant for the next step. By induction the entire schedule is the same up to the common factor $\lambda$, which proves $\Cmax(\lambda I)=\lambda\Cmax(I)$ and equality of all normalised start times and decisions.
 \end{proof}
 
 \subsection{Why the legacy implementation failed at small scales}
@@ -252,12 +281,12 @@ Figure~\ref{fig:rollout} places Rollout/Beam-Rollout on the time--quality fronti
 \end{figure}
 
 \section{CP-SAT warm-starting on all Taillard instances}
-Rollout shows that the adimensional rule is useful when completion quality is evaluated globally. A second, independent test is whether it helps an exact constraint-programming solver. We model the JSSP in CP-SAT~\cite{perron2024ortools} with one optional-free interval per operation, \texttt{AddNoOverlap} on each machine, and job precedence constraints; the objective is makespan, the solver uses \texttt{num\_search\_workers=1}, and the random seed is fixed to 42. For every returned solution we independently verify the schedule. We use all 80 Taillard instances and two budgets, 0.5\,s and 2.0\,s, giving 80 $\times$ 2 $\times$ 3 = 480 runs. Each run is one of three variants: cold start, warm start with the adimensional Active schedule, or warm start with the best classical Non-Delay schedule identified in Section~4 (MWKR Non-Delay). Hints are integerised to the instance units and verified before being passed to the solver. Before optimisation, the mean gaps of the hints themselves are 14.51\% for the adimensional rule and 19.57\% for MWKR Non-Delay.
+Rollout shows that the adimensional rule is useful when completion quality is evaluated globally. A second, independent test is whether it helps an exact constraint-programming solver. We model the JSSP in CP-SAT~\cite{perron2026ortools} with one optional-free interval per operation, \texttt{AddNoOverlap} on each machine, and job precedence constraints; the objective is makespan, the solver uses \texttt{num\_search\_workers=1}, and the random seed is fixed to 42. For every returned solution we independently verify the schedule. We use all 80 Taillard instances and two budgets, 0.5\,s and 2.0\,s, giving 80 $\times$ 2 $\times$ 3 = 480 runs. Each run is one of three variants: cold start, warm start with the adimensional Active schedule, or warm start with the best classical Non-Delay schedule identified in Section~4 (MWKR Non-Delay). Hints are integerised to the instance units and verified before being passed to the solver. Before optimisation, the mean gaps of the hints themselves are 14.51\% for the adimensional rule and 19.57\% for MWKR Non-Delay.
 
 \begin{table}[t]
 \centering
 \small
-\caption{CP-SAT on all 80 Taillard instances at two budgets and three warm-start variants. Every returned schedule was verified; all solver statuses were \texttt{FEASIBLE} (no run proved optimality within the budget). ``Sol.'' counts runs returning a feasible schedule.}
+\caption{CP-SAT on all 80 Taillard instances at two budgets and three warm-start variants. Every returned schedule was verified. Solver status was \texttt{FEASIBLE} for all runs that returned a solution and \texttt{UNKNOWN} for the 10 cold-start runs without one; no run proved optimality within the budget. ``Sol.'' counts runs returning a feasible schedule.}
 \label{tab:cpsat}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
@@ -295,7 +324,7 @@ Budget & Comparison & W/T/L (avail.) & W/T/L (both valid) & Net $\Delta\Cmax$ & 
 
 Tables~\ref{tab:cpsat}--\ref{tab:cpsat_pairs} and Figure~\ref{fig:cpsat} give the results. At 0.5\,s, cold CP-SAT fails to return any feasible schedule on 10/80 instances, all of them 100$\times$20 Taillard instances; both warm starts return a feasible schedule on 80/80. Mean gap falls from 19.47\% (cold) to 13.55\% with the adimensional hint, while the MWKR hint reaches only 18.02\%. On the 70 instances where cold produced a solution at 0.5\,s, the adimensional hint still wins 59 and loses 11 (Wilcoxon $p=1.36\times10^{-10}$, rank-biserial $+0.883$); counting the 10 availability wins gives 69/0/11 and a win rate of 86.25\%. The mean net makespan improvement over valid pairs is $+92.6$ ($+3.79\%$ relative to cold makespan). At 2.0\,s all variants return 80/80 solutions, but the adimensional hint remains better in 63/0/17 instances with net improvement $+87.6$ ($+2.76\%$) and $p=1.19\times10^{-9}$ (rank-biserial $+0.783$). Directly pairing the two hints, the adimensional hint beats MWKR in 69/1/10 instances at 0.5\,s ($p=2.17\times10^{-13}$) and in 70/0/10 at 2.0\,s ($p=2.33\times10^{-11}$); the MWKR hint is not statistically distinguishable from a cold start (49/6/25 at 0.5\,s, $p=0.472$; 34/7/39 at 2.0\,s, $p=0.518$, net $-1.7$). The MWKR hint is not merely neutral: at 2.0\,s it wins 34 but loses 39 instances, showing a slight tendency to hurt.
 
-The positive effect of the adimensional hint is consistent across budgets but not universal: cold CP-SAT still wins on 11 instances at 0.5\,s and 17 at 2.0\,s. Mean gains on winning instances are larger than losses, and the net average is always positive for the adimensional hint, whereas the variance across instance families is real. Warm-starting is thus a useful, cheap prior (the adimensional schedule itself is generated in milliseconds) but not a guarantee of improvement for every instance. Moreover, all runs returned status \texttt{FEASIBLE}, not \texttt{OPTIMAL}; the gaps reported here are solution-quality gaps against JSPLIB BKS, not proven optimality gaps. The release includes all per-instance CP-SAT outputs and verification flags.
+The positive effect of the adimensional hint is consistent across budgets but not universal: cold CP-SAT still wins on 11 instances at 0.5\,s and 17 at 2.0\,s. Mean gains on winning instances are larger than losses, and the net average is always positive for the adimensional hint, whereas the variance across instance families is real. Warm-starting is thus a useful, cheap prior (the adimensional schedule itself is generated in milliseconds) but not a guarantee of improvement for every instance. Moreover, every run that returned a solution ended with status \texttt{FEASIBLE} (the 10 cold-start failures at 0.5\,s ended with \texttt{UNKNOWN}), and no run reached \texttt{OPTIMAL}; the gaps reported here are solution-quality gaps against JSPLIB BKS, not proven optimality gaps. The release includes all per-instance CP-SAT outputs and verification flags.
 
 \paragraph{Wall-clock caveat and observed rerun variability.}
 Because CP-SAT was budgeted in wall-clock seconds and executed as eight concurrent single-worker jobs, absolute solver trajectories depend on host load. The results in Tables~\ref{tab:cpsat}--\ref{tab:cpsat_pairs} and Figure~\ref{fig:cpsat} are from the reported run on an otherwise idle 8-core Apple M2. During the final release audit we repeated the entire pipeline on the same machine under heavy external host contention (load average 28--68). The qualitative ordering survived: the adimensional hint again beat cold CP-SAT at 0.5\,s (69/2/9 wins/ties/losses including availability; 50/0/9 on valid pairs; $p=3.41\times10^{-9}$, RB $+0.885$) and at 2.0\,s (69/0/11; $p=1.13\times10^{-9}$, RB $+0.837$), and beat the MWKR hint at both budgets ($p=4.34\times10^{-12}$ and $1.22\times10^{-12}$); MWKR was again non-significant at 2.0\,s ($p=0.896$, RB $-0.019$). However, cold CP-SAT returned fewer feasible solutions at 0.5\,s (59/80 versus 70/80), absolute mean gaps were 1--4 percentage points higher, and MWKR at 0.5\,s became nominally significant ($p=0.0055$, RB $+0.434$) while remaining far weaker than the adimensional hint. Rollout makespans remained identical at every $B$, whereas wall-clock timings increased roughly threefold. The rerun log and outputs are archived in the released repository under \texttt{data/rerun\_under\_load/}. Thus the qualitative ranking is robust, but exact wall-clock-budgeted CP-SAT numbers and timings are run- and load-dependent; deterministic-time budgets are preferable for bit-exact cross-machine replication.
@@ -331,8 +360,8 @@ Rollout/Pilot search is the single largest quality jump: using the adimensional 
 Four directions follow naturally: (i) combine the adimensional rule with rollout over larger beams and stronger lower bounds, or with beam search inside a constraint solver; (ii) test whether the rule remains a good prior for dynamic, stochastic, or large-scale instances with setup times and release dates; (iii) learn instance-adaptive weights or per-regime parameters around the canonical three-term form rather than searching unconstrained expression trees; and (iv) integrate the warm-start with CP-SAT portfolios and large-neighbourhood search on longer budgets, measuring both time-to-first-solution and final gap. The released artefacts are designed to make these extensions reproducible without touching the original project data.
 
 \section{Reproducibility and availability}
-\begin{sloppypar}
-All experiments of this article are rerunnable from the public repository \url{https://github.com/pabloagudo01/evolved-scale-invariant-jssp}. The repository contains the modular rule and GT implementation (\texttt{src/}), the 138 JSPLIB instances and their SHA-256 manifest (\texttt{data/benchmarks/}, 138/138 verified; the manifest \texttt{checksums\_sha256.txt} has digest \texttt{2fa45f00375b48ec4ad9988b876260ae02dbb6028ad37d3a9e5bf4ff2642e519}), aggregated results in JSON/CSV, the scripts that regenerate all tables and figures, and a pytest suite. The raw outputs of the five validation phases are also included in the article release archive. A single command runs the tests and verifies the environment:
+\begin{sloppypar}\setlength{\emergencystretch}{3em}
+The public repository \url{https://github.com/pabloagudo01/evolved-scale-invariant-jssp} contains the modular rule and GT implementation (\texttt{src/}), the 138 JSPLIB instances and their SHA-256 manifest (\texttt{data/benchmarks/}, 138/138 verified; the manifest \texttt{checksums\_sha256.txt} has digest \texttt{2fa45f00375b48ec4ad9988b876260ae}\allowbreak\texttt{02dbb6028ad37d3a9e5bf4ff2642e519}), aggregated results in JSON/CSV, the scripts that regenerate all results and figures, a numerical audit script (\texttt{scripts/audit\_numbers.py}), and a pytest suite, so all experiments of this article are rerunnable. The raw outputs of the validation phases are included in the released repository. A single command runs the tests and verifies the environment:
 \begin{center}
 \texttt{python -m pytest -q}
 \end{center}
@@ -344,6 +373,8 @@ The evolutionary rule that motivated this study survives a much harsher audit th
 
 \begin{thebibliography}{99}
 \small
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
 \bibitem{adams1988shifting}
 J.~Adams, E.~Balas, and D.~Zawack.
 \newblock The shifting bottleneck procedure for job shop scheduling.
@@ -357,7 +388,7 @@ D.~Applegate and W.~Cook.
 \bibitem{bertsekas1997rollout}
 D.~P. Bertsekas, J.~N. Tsitsiklis, and C.~Wu.
 \newblock Rollout algorithms for combinatorial optimization.
-\newblock \emph{Journal of Heuristics}, 3(3):265--282, 1997.
+\newblock \emph{Journal of Heuristics}, 3(3):245--262, 1997.
 
 \bibitem{bierwirth1999production}
 C.~Bierwirth and D.~C. Mattfeld.
@@ -407,7 +438,8 @@ S.~Lawrence.
 \bibitem{nguyen2017genetic}
 S.~Nguyen, Y.~Mei, and M.~Zhang.
 \newblock Genetic programming for production scheduling: A survey with a unified framework.
-\newblock \emph{Complex \& Intelligent Systems}, 2017. doi:10.1007/s40747-017-0036-x.
+\newblock \emph{Complex \& Intelligent Systems}, 3(1):41--66, 2017.
+\newblock doi:10.1007/s40747-017-0036-x.
 
 \bibitem{nowicki1996fast}
 E.~Nowicki and C.~Smutnicki.
@@ -419,10 +451,10 @@ S.~S. Panwalkar and W.~Iskander.
 \newblock A survey of scheduling rules.
 \newblock \emph{Operations Research}, 25(1):45--61, 1977.
 
-\bibitem{perron2024ortools}
+\bibitem{perron2026ortools}
 L.~Perron and V.~Furnon.
 \newblock {OR-Tools} version 9.15.
-\newblock Google, 2024. \url{https://developers.google.com/optimization/}.
+\newblock Google, 2026. \url{https://developers.google.com/optimization/}.
 
 \bibitem{taillard1993benchmarks}
 E.~Taillard.

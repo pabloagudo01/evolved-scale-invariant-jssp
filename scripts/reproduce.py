@@ -26,12 +26,13 @@ def run_step(label: str, cmd: list[str]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--quick", action="store_true", help="checksums + tests only")
+    ap.add_argument("--quick", action="store_true", help="checksums + numerical audit + tests only")
     ap.add_argument("--skip-fair", action="store_true")
     ap.add_argument("--skip-invariance", action="store_true")
     ap.add_argument("--skip-rollout", action="store_true")
     ap.add_argument("--skip-cpsat", action="store_true")
     ap.add_argument("--skip-figures", action="store_true")
+    ap.add_argument("--skip-audit", action="store_true")
     ap.add_argument("--skip-tests", action="store_true")
     args = ap.parse_args()
     py = sys.executable
@@ -55,6 +56,8 @@ def main() -> None:
             run_step("Phase 1.4 CP-SAT warm-start", [py, "scripts/phase1_cpsat.py"])
         if not args.skip_figures:
             run_step("Regenerate figures", [py, "scripts/make_figures.py"])
+    if not args.skip_audit:
+        run_step("Numerical audit", [py, "scripts/audit_numbers.py"])
     if not args.skip_tests:
         run_step("pytest suite", [py, "-m", "pytest", "-q"])
 

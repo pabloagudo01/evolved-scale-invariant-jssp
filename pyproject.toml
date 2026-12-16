@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jssp-scale-invariant"
-version = "1.0.0"
+version = "1.0.1"
 description = "Scale-invariant evolutionary dispatching, fair regime benchmark, rollout search, and CP-SAT warm-starting for the job shop scheduling problem"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-  {name = "[AUTHOR_NAME]", email = "[AUTHOR_EMAIL]"},
+  {name = "Pablo Agudo Moreno", email = "paabloagudo01@gmail.com"},
 ]
 keywords = ["job-shop scheduling", "genetic programming", "dispatching rules", "rollout search", "CP-SAT"]
 classifiers = [
