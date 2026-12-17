@@ -9,6 +9,7 @@ authors:
     given-names: "Pablo"
     email: "paabloagudo01@gmail.com"
     affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0008-0104-6947"
 repository-code: "https://github.com/pabloagudo01/evolved-scale-invariant-jssp"
 url: "https://github.com/pabloagudo01/evolved-scale-invariant-jssp"
 doi: "10.5281/zenodo.25322237"
@@ -32,3 +33,4 @@ preferred-citation:
       given-names: "Pablo"
       email: "paabloagudo01@gmail.com"
       affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0008-0104-6947"

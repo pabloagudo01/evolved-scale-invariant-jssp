@@ -4,6 +4,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Tests: 28 passed, 100% coverage](https://img.shields.io/badge/tests-28%20passed%20%7C%20100%25%20coverage-brightgreen.svg)](#tests)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25322237.svg)](https://doi.org/10.5281/zenodo.25322237)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0008--0104--6947-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0008-0104-6947)
 
 This repository is the complete, reproducible artefact for the paper
 **"Scale-Invariant Evolutionary Dispatching for the Job Shop Scheduling Problem:
@@ -178,7 +179,7 @@ The suite contains 28 tests and enforces **100% line coverage** of the `src/jssp
 
 ## Citation
 
-Authored by **Pablo Agudo Moreno** (Independent Researcher). Metadata is provided in [`CITATION.cff`](CITATION.cff).
+Authored by **Pablo Agudo Moreno** (Independent Researcher; [ORCID 0009-0008-0104-6947](https://orcid.org/0009-0008-0104-6947)). Metadata is provided in [`CITATION.cff`](CITATION.cff).
 
 Archived on Zenodo: version DOI [10.5281/zenodo.25322237](https://doi.org/10.5281/zenodo.25322237) for `v1.0.2`; concept DOI [10.5281/zenodo.25322236](https://doi.org/10.5281/zenodo.25322236) for all versions.
 
@@ -189,6 +190,7 @@ Archived on Zenodo: version DOI [10.5281/zenodo.25322237](https://doi.org/10.528
   year    = {2026},
   version = {1.0.2},
   doi     = {10.5281/zenodo.25322237},
+  orcid   = {0009-0008-0104-6947},
   url     = {https://github.com/pabloagudo01/evolved-scale-invariant-jssp},
   license = {MIT}
 }
