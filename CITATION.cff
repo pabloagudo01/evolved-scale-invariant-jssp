@@ -11,6 +11,7 @@ authors:
     affiliation: "Independent Researcher"
 repository-code: "https://github.com/pabloagudo01/evolved-scale-invariant-jssp"
 url: "https://github.com/pabloagudo01/evolved-scale-invariant-jssp"
+doi: "10.5281/zenodo.25322237"
 license: MIT
 keywords:
   - job shop scheduling
